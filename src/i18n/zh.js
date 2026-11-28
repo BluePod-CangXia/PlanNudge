@@ -108,6 +108,23 @@ module.exports = {
   'settings.autoLaunch': '开机自动启动',
   'settings.autoLaunchHint': '登录 Windows 后自动运行',
   'settings.autoLaunchNote': '安装版才支持开机自启',
+  'settings.legalTitle': '法律信息',
+  'settings.legalHint': '安装时已在许可页确认，这里可随时回看全文（随程序离线保存）',
+
+  // — legal reader window (in-app copy of resources\legal\*) —
+  'legal.windowTitle': '法律信息 —— 计划提醒',
+  'legal.eula': '最终用户许可协议',
+  'legal.privacy': '隐私政策',
+  'legal.thirdParty': '第三方组件声明',
+  'legal.trademark': '商标说明',
+  'legal.license': 'MIT 许可证',
+  'legal.tabsAria': '切换法律文档',
+  'legal.loading': '正在读取…',
+  'legal.error': '无法读取该文档：{error}',
+  'legal.reveal': '在文件夹中显示',
+  'legal.online': '在线查看',
+  'legal.close': '关闭',
+  'legal.footNote': '安装向导中的许可页与本页内容一致；文档随程序离线保存，不联网。',
 
   // — alert box / toast card —
   'alert.chip': '到点提醒',
@@ -166,6 +183,7 @@ module.exports = {
   'tray.autoHide': '贴边自动缩进',
   'tray.autoLaunch': '开机自动启动',
   'tray.openData': '打开数据文件',
+  'tray.legal': '法律信息',
   'tray.quit': '退出',
   'main.invalidData': '提醒数据格式不正确',
   'main.defaultPlanTitle': '计划提醒',

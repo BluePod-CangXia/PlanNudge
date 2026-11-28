@@ -50,7 +50,7 @@
 
 ## 八、关于官网
 
-本政策只约束**软件本身**。官网 <https://plannudge.com> 是普通网站：若服务器为运行与安全需要保留访问日志（IP、User-Agent），该处理在网站自身的隐私说明中披露，且仅限于主机服务商必需的范围。下载安装包不需要注册账号，也不会为你建立画像。
+本政策只约束**软件本身**。官网 <https://bluepod.com.cn/plannudge.html> 是普通网站：若服务器为运行与安全需要保留访问日志（IP、User-Agent），该处理在网站自身的隐私说明中披露，且仅限于主机服务商必需的范围。下载安装包不需要注册账号，也不会为你建立画像。
 
 ## 九、变更
 
@@ -58,5 +58,5 @@
 
 ## 十、联系方式
 
-问题请提 issue：<https://github.com/plannudge/plannudge/issues>，或使用官网
-<https://plannudge.com> 的联系方式。
+问题请提 issue：<https://github.com/BluePod-CangXia/PlanNudge/issues>，或使用官网
+<https://bluepod.com.cn/plannudge.html> 的联系方式。

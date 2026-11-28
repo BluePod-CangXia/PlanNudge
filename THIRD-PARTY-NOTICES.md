@@ -47,4 +47,4 @@ delete or strip it from releases.
 ## 4. Reporting a mistake
 
 If you believe a component is missing from this list or is attributed incorrectly, open an
-issue at <https://github.com/plannudge/plannudge/issues>.
+issue at <https://github.com/BluePod-CangXia/PlanNudge/issues>.

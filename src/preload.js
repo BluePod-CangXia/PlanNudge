@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld('plannudge', {
   updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),
   setInset: (value) => ipcRenderer.invoke('window:set-inset', value),
   setModalOpen: (open) => ipcRenderer.send('ui:modal', open),
+  // 设置里的「法律信息」入口：主进程打开独立的离线阅读窗口（文档读 resources\legal\）
+  openLegal: (key) => ipcRenderer.send('legal:open', key),
   closeAlert: () => ipcRenderer.send('alert:close'),
   hide: () => ipcRenderer.send('window:hide'),
   quit: () => ipcRenderer.send('app:quit'),

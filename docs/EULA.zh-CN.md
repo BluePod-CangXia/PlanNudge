@@ -58,8 +58,8 @@
 ## 十、变更
 
 我们可为后续版本更新本协议。你下载的那一版随附的协议适用于该版本；最新文本始终在
-<https://github.com/plannudge/plannudge/blob/main/docs/EULA.zh-CN.md>。
+<https://github.com/BluePod-CangXia/PlanNudge/blob/main/docs/EULA.zh-CN.md>。
 
 ## 十一、联系方式
 
-<https://github.com/plannudge/plannudge/issues> · <https://plannudge.com>
+<https://github.com/BluePod-CangXia/PlanNudge/issues> · <https://bluepod.com.cn/plannudge.html>

@@ -67,7 +67,7 @@ side. You exercise every right (access, rectification, erasure, portability) dir
 ## 8. Website
 
 This policy covers the **application only**. The download page at
-<https://plannudge.com> is a normal website: if the server keeps access logs (IP address,
+<https://bluepod.com.cn/plannudge.html> is a normal website: if the server keeps access logs (IP address,
 user agent) to operate and secure the site, that processing is described in the website's own
 privacy notice and is limited to what the hosting provider requires. Downloading the installer
 does not require an account and does not create a profile.
@@ -81,5 +81,5 @@ consent is required by law — the feature will be opt-in.
 ## 10. Contact
 
 Questions about this policy: open an issue at
-<https://github.com/plannudge/plannudge/issues> or use the contact form on
-<https://plannudge.com>.
+<https://github.com/BluePod-CangXia/PlanNudge/issues> or use the contact form on
+<https://bluepod.com.cn/plannudge.html>.

@@ -5,18 +5,18 @@
   "description": "An offline, always-on-top desktop reminder widget: plans sorted by due time, remaining days by default and a live countdown within 24 hours.",
   "main": "src/main.js",
   "author": {
-    "name": "PlanNudge",
-    "url": "https://plannudge.com"
+    "name": "Zhuo Wang",
+    "url": "https://bluepod.com.cn/plannudge.html"
   },
   "license": "MIT",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/plannudge/plannudge.git"
+    "url": "git+https://github.com/BluePod-CangXia/PlanNudge.git"
   },
-  "homepage": "https://plannudge.com",
+  "homepage": "https://bluepod.com.cn/plannudge.html",
   "bugs": {
-    "url": "https://github.com/plannudge/plannudge/issues"
+    "url": "https://github.com/BluePod-CangXia/PlanNudge/issues"
   },
   "keywords": [
     "reminder",

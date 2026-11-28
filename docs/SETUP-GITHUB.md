@@ -3,26 +3,31 @@
 > 这份文档是给维护者（你）照着做的操作清单，不是给普通用户看的。
 > 官网相关操作见 [SETUP-WEBSITE.md](SETUP-WEBSITE.md)。
 
-## 0. 先替换这 3 个占位符
+## 0. 主体信息（已替换为真实值，别再改回占位符）
 
-仓库里所有文档目前用的是下面的占位值。如果你的实际情况不同，**在 push 之前全局替换**（VS Code
-的「在文件中替换」即可）：
+仓库里现在没有占位符。下面是当前真实取值；将来换主体或换域名，下面每个位置都要一起改，否则安装包
+属性、协议头和文档会互相矛盾：
 
-| 占位符 | 当前值 | 出现位置 | 说明 |
-| --- | --- | --- | --- |
-| GitHub 账号 / 组织名 | `plannudge` | README、SECURITY、CONTRIBUTING、TRADEMARK、`package.json`（repository/bugs）、`.github/**` | 改成你自己的 GitHub 用户名或组织名 |
-| 官网域名 | `plannudge.com` | README、PRIVACY、EULA、INSTALL-AND-SAFETY、`package.json`（homepage/author.url） | 改成你的真实域名（含 https） |
-| 版权持有人 | `PlanNudge` | `LICENSE`、`package.json` 的 `author.name` / `build.copyright` | **建议**换成真实姓名或注册主体，见下方说明 |
+| 项 | 取值 | 出现位置 |
+| --- | --- | --- |
+| GitHub 账号 | `BluePod-CangXia` | README、SECURITY、CONTRIBUTING、TRADEMARK、`package.json`（repository / bugs）、`.github/**` |
+| 官网 / 下载页 | `https://bluepod.com.cn/plannudge.html` | README、PRIVACY、EULA、INSTALL-AND-SAFETY、`package.json`（homepage / author.url） |
+| 版权持有人 | `Zhuo Wang` | `LICENSE`、`package.json` 的 `author.name`、`electron-builder.en.json` / `electron-builder.zh.json` 的 `copyright` |
 
-关于版权持有人：LICENSE 里写「PlanNudge」能生效，但发生纠纷时主张权利需要能证明你是谁（真实
-姓名或公司名更有力）。注意改 `LICENSE` 时同时改 `package.json` 的 `build.copyright`，两处年份
-要一致。
+自检（三条都应零输出；改动后重打包，安装包里的协议页才会跟着更新）：
+
+```powershell
+git grep -n -e 'plannudge\.com' -e 'github\.com/plannudge' -e '2026 PlanNudge'
+```
+
+产品名 `PlanNudge` 与 `appId` `com.plannudge.app` 保持原样：`appId` 是应用身份，改了等于换一款
+软件，装过的机器上会并存两份、升级也接不上。
 
 ## 1. 首次推送前
 
 ```powershell
 git status                       # 确认 dist/、node_modules/ 没被跟踪
-git remote add origin https://github.com/plannudge/plannudge.git
+git remote add origin https://github.com/BluePod-CangXia/PlanNudge.git
 git branch -M main
 git add -A
 git commit -s -m "feat: initial open-source release with legal docs and English-first README"
@@ -45,7 +50,7 @@ git push -u origin main
 
 - **Description**：
   `An offline Windows desktop reminder widget. No account, no network, no telemetry.`
-- **Website**：`https://plannudge.com`
+- **Website**：`https://bluepod.com.cn/plannudge.html`
 - **Topics**（逐个添加）：
   `electron` `windows` `reminder` `todo` `desktop-widget` `countdown` `offline` `privacy`
   `mit-license` `tray-icon` `chinese`
@@ -122,7 +127,7 @@ Get-FileHash .\dist\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
 ```markdown
 ## PlanNudge 1.0.0
 
-English build (default UI language: English). 中文版请到官网下载：https://plannudge.com
+English build (default UI language: English). 中文版请到官网下载：https://bluepod.com.cn/plannudge.html
 
 ### Download
 - `PlanNudge-1.0.0-Setup.exe` (Windows 10/11 x64, ~200 MB installed)

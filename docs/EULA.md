@@ -97,8 +97,8 @@ jurisdiction, that right is unaffected by this agreement.
 
 We may update this agreement for future releases. The version shipped with the release you
 download applies to that release; the current text always lives at
-<https://github.com/plannudge/plannudge/blob/main/docs/EULA.md>.
+<https://github.com/BluePod-CangXia/PlanNudge/blob/main/docs/EULA.md>.
 
 ## 11. Contact
 
-<https://github.com/plannudge/plannudge/issues> · <https://plannudge.com>
+<https://github.com/BluePod-CangXia/PlanNudge/issues> · <https://bluepod.com.cn/plannudge.html>

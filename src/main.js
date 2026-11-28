@@ -33,6 +33,7 @@ const MAX_TIMER_DELAY = 2147483647;
 let win = null;
 let tray = null;
 let toastWin = null;
+let legalWin = null;
 let toastReady = false;
 let toastPending = null;
 let store = null;
@@ -131,6 +132,40 @@ function assetPath(file) {
     ? path.join(process.resourcesPath, 'assets')
     : path.join(__dirname, '..', 'assets');
   return path.join(base, file);
+}
+
+// 法律文档：随包附带的 Markdown。打包后位于 resources\legal\（见 electron-builder.*.json
+// 的 extraResources），开发态与冒烟测试直接读仓库里的同一份文件。
+const LEGAL_DOCS = {
+  eula: { zh: 'docs/EULA.zh-CN.md', en: 'docs/EULA.md' },
+  privacy: { zh: 'docs/PRIVACY.zh-CN.md', en: 'docs/PRIVACY.md' },
+  thirdParty: 'THIRD-PARTY-NOTICES.md',
+  trademark: 'TRADEMARK.md',
+  license: 'LICENSE'
+};
+
+function legalDocPath(key) {
+  const entry = LEGAL_DOCS[key];
+  if (!entry) return null;
+  const relative = typeof entry === 'string' ? entry : entry[i18n.getLocale()] || entry.en;
+  // extraResources 把 docs/EULA.zh-CN.md 摊平到 legal\EULA.zh-CN.md，只有文件名是稳定的
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'legal', path.basename(relative))
+    : path.join(__dirname, '..', relative);
+}
+
+function readLegalDoc(key) {
+  const file = legalDocPath(key);
+  if (!file) return null;
+  const text = fs.readFileSync(file, 'utf8');
+  return { key, title: t('legal.' + key), file: path.basename(file), text };
+}
+
+// 法律窗口里的链接只允许打开官网与官方仓库（渲染层传来的 URL 一律当作不可信输入）
+const LEGAL_LINK_RULES = [/^https:\/\/bluepod\.com\.cn\//i, /^https:\/\/github\.com\/BluePod-CangXia\/PlanNudge\//i];
+
+function isAllowedLegalLink(url) {
+  return LEGAL_LINK_RULES.some((rule) => rule.test(String(url || '')));
 }
 
 function dataFile() {
@@ -762,6 +797,51 @@ function createWindow() {
   }
 }
 
+// 应用内的法律层：独立窗口（面板只有 348px 宽，读不了长文），文档离线读取，
+// 单例复用；再点别的文档时直接把窗口切过去，不叠一堆窗口。
+function openLegalWindow(key = 'eula') {
+  const docKey = LEGAL_DOCS[key] ? key : 'eula';
+  if (legalWin && !legalWin.isDestroyed()) {
+    if (legalWin.isMinimized()) legalWin.restore();
+    legalWin.show();
+    legalWin.focus();
+    legalWin.webContents.send('legal:show', docKey);
+    return legalWin;
+  }
+
+  legalWin = new BrowserWindow({
+    width: 780,
+    height: 640,
+    minWidth: 520,
+    minHeight: 420,
+    title: t('legal.windowTitle'),
+    backgroundColor: '#f5f6f8',
+    autoHideMenuBar: true,
+    show: false,
+    // 面板本身 skipTaskbar（只留托盘图标），阅读窗口要能在任务栏里找回来
+    icon: assetPath('icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'legal-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  });
+
+  legalWin.setMenuBarVisibility(false);
+  legalWin.loadFile(path.join(__dirname, 'renderer', 'legal', 'legal.html'), { query: { doc: docKey } });
+  legalWin.once('ready-to-show', () => {
+    if (!legalWin || legalWin.isDestroyed()) return;
+    legalWin.show();
+    legalWin.focus();
+  });
+  legalWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  legalWin.on('closed', () => {
+    legalWin = null;
+  });
+  return legalWin;
+}
+
 function revealWindow(options = {}) {
   if (!win || win.isDestroyed()) return;
   hideToast();
@@ -1254,6 +1334,7 @@ function refreshTray() {
       },
       { type: 'separator' },
       { label: t('tray.openData'), click: openDataFolder },
+      { label: t('tray.legal'), click: () => openLegalWindow('eula') },
       {
         label: t('tray.quit'),
         click: () => {
@@ -1368,6 +1449,30 @@ function registerIpc() {
 
   ipcMain.on('alert:close', () => closeAlert({ reinset: true }));
 
+  // 法律信息：设置里的入口、托盘菜单、阅读窗口自己的按钮都走这几条通道
+  ipcMain.on('legal:open', (event, key) => {
+    openLegalWindow(typeof key === 'string' ? key : 'eula');
+  });
+
+  ipcMain.handle('legal:read', (event, key) => readLegalDoc(typeof key === 'string' ? key : ''));
+
+  ipcMain.handle('legal:reveal', (event, key) => {
+    const file = legalDocPath(typeof key === 'string' ? key : '');
+    if (!file || !fs.existsSync(file)) return false;
+    shell.showItemInFolder(file);
+    return true;
+  });
+
+  // 阅读窗口里的链接一律交给系统浏览器，且只放行官网 / 官方仓库
+  ipcMain.on('legal:open-site', (event, url) => {
+    if (!isAllowedLegalLink(url)) return;
+    shell.openExternal(String(url)).catch(() => undefined);
+  });
+
+  ipcMain.on('legal:close', () => {
+    if (legalWin && !legalWin.isDestroyed()) legalWin.close();
+  });
+
   ipcMain.on('window:hide', () => hideWindow());
 
   ipcMain.on('app:quit', () => {
@@ -1436,6 +1541,10 @@ app.on('will-quit', () => {
   if (toastWin && !toastWin.isDestroyed()) {
     toastWin.destroy();
     toastWin = null;
+  }
+  if (legalWin && !legalWin.isDestroyed()) {
+    legalWin.destroy();
+    legalWin = null;
   }
 });
 
@@ -1521,13 +1630,50 @@ async function runEnglishSmokeTests() {
       const titles = Array.from(document.querySelectorAll('#settingsOverlay .switch-line strong')).map((el) => el.textContent.trim());
       return {
         titles,
-        version: (document.querySelector('.version-line') || {}).textContent || ''
+        version: (document.querySelector('.version-line') || {}).textContent || '',
+        legal: Array.from(document.querySelectorAll('#settingsOverlay [data-legal]')).map((el) => el.textContent.trim()),
+        legalSub: ((document.querySelector('#legalSub') || {}).textContent || '').trim()
       };
     })()`);
     if (settings.titles.length !== 3) errors.push('settings should expose 3 switches, got ' + settings.titles.length);
     if (settings.titles.join('|').indexOf('Launch at login') === -1) {
       errors.push('settings labels are not English: ' + settings.titles.join(' | '));
     }
+    if (settings.legal.length !== 5) errors.push('settings should expose 5 legal links, got ' + settings.legal.length);
+    if (settings.legal.join('|').indexOf('Privacy policy') === -1) {
+      errors.push('legal links are not English: ' + settings.legal.join(' | '));
+    }
+    if (!settings.legalSub) errors.push('legal section has no description');
+
+    // 法律信息阅读窗口：英文构建必须选英文文档（docs/EULA.md），不能混进中文版
+    await win.webContents.executeJavaScript(
+      `(() => { document.querySelector('#settingsOverlay [data-legal="eula"]').click(); return true; })()`
+    );
+    await wait(900);
+    if (!legalWin || legalWin.isDestroyed()) {
+      errors.push('legal window did not open');
+    } else {
+      const legalDoc = await legalWin.webContents.executeJavaScript(`(() => {
+        const text = String((document.querySelector('#legalBody') || {}).textContent || '');
+        return {
+          meta: ((document.querySelector('#legalDocMeta') || {}).textContent || '').trim(),
+          head: text.slice(0, 300),
+          length: text.length
+        };
+      })()`);
+      if (legalDoc.length < 2000) errors.push('legal document body is too short: ' + legalDoc.length);
+      // The English EULA quotes the Chinese product name once (trademark rule), so a blanket
+      // CJK check is wrong here — check that the English file was picked and is what rendered.
+      if (legalDoc.meta.indexOf('EULA.md') !== 0) {
+        errors.push('English build picked the wrong legal file: ' + legalDoc.meta);
+      }
+      if (legalDoc.head.indexOf('End-User Licence') === -1 && legalDoc.head.indexOf('End User') === -1) {
+        errors.push('English build did not render the English EULA: ' + legalDoc.head.slice(0, 80));
+      }
+      legalWin.close();
+      await wait(200);
+    }
+
     await win.webContents.executeJavaScript(
       `(() => { document.querySelector('#settingsOverlay [data-close]').click(); return true; })()`
     );
@@ -1576,6 +1722,14 @@ async function runSmokeTests() {
     const shootToast = async (name) => {
       if (!shotDir || !toastWin || toastWin.isDestroyed()) return;
       const image = await toastWin.webContents.capturePage();
+      fs.mkdirSync(shotDir, { recursive: true });
+      fs.writeFileSync(path.join(shotDir, `${name}.png`), image.toPNG());
+    };
+
+    // 法律信息阅读窗口是独立窗口，同样单独截图
+    const shootLegal = async (name) => {
+      if (!shotDir || !legalWin || legalWin.isDestroyed()) return;
+      const image = await legalWin.webContents.capturePage();
       fs.mkdirSync(shotDir, { recursive: true });
       fs.writeFileSync(path.join(shotDir, `${name}.png`), image.toPNG());
     };
@@ -2871,6 +3025,73 @@ async function runSmokeTests() {
       errors.push('设置底部的版本行应只剩「PlanNudge 版本号」：' + settingsState.versionText);
     }
     if (!settingsState.soundHint) errors.push('提示音说明文字没有写明不占用系统提示音');
+
+    // 应用内法律层：设置里的 5 个入口必须齐全，点一下能打开离线阅读窗口（读 resources\legal\）
+    const legalLinks = await win.webContents.executeJavaScript(`(async () => {
+      document.querySelector('.titlebar-actions [data-action="settings"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 140));
+      const links = Array.from(document.querySelectorAll('#settingsOverlay [data-legal]')).map((el) => ({
+        key: el.dataset.legal,
+        text: el.textContent.trim()
+      }));
+      const title = ((document.querySelector('#legalTitle') || {}).textContent || '').trim();
+      const sub = ((document.querySelector('#legalSub') || {}).textContent || '').trim();
+      document.querySelector('#settingsOverlay [data-legal="eula"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      document.querySelector('#settingsOverlay [data-close="settingsOverlay"]').click();
+      return { links, title, sub };
+    })()`);
+    if (legalLinks.links.length !== 5) {
+      errors.push('设置里的法律信息入口应为 5 个，实际 ' + legalLinks.links.length + ' 个');
+    }
+    if (legalLinks.links.some((item) => !item.text)) errors.push('法律信息入口存在空文案');
+    if (legalLinks.title !== '法律信息') errors.push('法律信息分区标题不正确：' + legalLinks.title);
+    if (!legalLinks.sub) errors.push('法律信息分区缺少说明文字');
+    if (!legalWin || legalWin.isDestroyed()) {
+      errors.push('点「最终用户许可协议」没有打开阅读窗口');
+    } else {
+      await wait(400);
+      const legalState = await legalWin.webContents.executeJavaScript(`(() => ({
+        title: ((document.querySelector('#legalDocTitle') || {}).textContent || '').trim(),
+        meta: ((document.querySelector('#legalDocMeta') || {}).textContent || '').trim(),
+        tabs: Array.from(document.querySelectorAll('#legalTabs button')).map((el) => el.textContent.trim()),
+        bodyLength: ((document.querySelector('#legalBody') || {}).textContent || '').length,
+        bodyText: ((document.querySelector('#legalBody') || {}).textContent || '').slice(0, 4000),
+        headings: document.querySelectorAll('#legalBody h2, #legalBody h3').length,
+        tables: document.querySelectorAll('#legalBody table').length,
+        hasError: Boolean(document.querySelector('#legalBody .is-error'))
+      }))()`);
+      if (legalState.tabs.length !== 5) errors.push('阅读窗口应有 5 个文档切换标签，实际 ' + legalState.tabs.length);
+      if (legalState.title.indexOf('最终用户许可协议') === -1) errors.push('阅读窗口标题不正确：' + legalState.title);
+      if (!legalState.meta) errors.push('阅读窗口没有显示文档来源');
+      if (legalState.hasError) errors.push('阅读窗口读取许可协议失败');
+      if (legalState.bodyLength < 1500) errors.push('许可协议正文过短，可能没读到文件：' + legalState.bodyLength);
+      if (legalState.bodyText.indexOf('MIT') === -1) errors.push('许可协议正文里没有 MIT 字样，渲染可能出错');
+      if (legalState.bodyText.indexOf('**') !== -1) errors.push('许可协议正文里残留未解析的 ** 标记');
+      if (legalState.bodyText.indexOf('## ') !== -1) errors.push('许可协议正文里残留未解析的标题标记');
+      if (legalState.headings < 8) errors.push('许可协议没有被渲染成标题结构，标题只有 ' + legalState.headings + ' 个');
+      await shootLegal('legal-eula');
+
+      // 切到隐私政策：那份文档里有表格，用来验证表格与标题切换都没坏
+      const privacy = await legalWin.webContents.executeJavaScript(`(async () => {
+        document.querySelector('#legalTabs [data-doc="privacy"]').click();
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        return {
+          title: ((document.querySelector('#legalDocTitle') || {}).textContent || '').trim(),
+          tables: document.querySelectorAll('#legalBody table').length,
+          rows: document.querySelectorAll('#legalBody tbody tr').length,
+          hasError: Boolean(document.querySelector('#legalBody .is-error'))
+        };
+      })()`);
+      if (privacy.title !== '隐私政策') errors.push('切到隐私政策后标题不对：' + privacy.title);
+      if (privacy.hasError) errors.push('隐私政策读取失败');
+      if (privacy.tables < 1 || privacy.rows < 2) {
+        errors.push('隐私政策的表格没有被渲染：表 ' + privacy.tables + ' 个 / 行 ' + privacy.rows + ' 行');
+      }
+      await shootLegal('legal-privacy');
+      legalWin.close();
+      await wait(250);
+    }
     if (!win.isAlwaysOnTop()) errors.push('面板应始终保持置顶');
     // 缩进状态下到点：面板应整块弹回原位（不能只露出屏边的一条窄边）
     const announceBase = win.getBounds();

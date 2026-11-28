@@ -8,13 +8,22 @@ All notable changes to this project are documented here. The format follows
 
 ### Planned
 
-- In-app "Licenses" entry that opens the bundled `LICENSE` and `THIRD-PARTY-NOTICES.md`.
 - Optional in-app language switch (today the interface language is fixed per installer).
 
 ## [1.0.0] — 2026-11-28
 
 ### Added
 
+- In-app legal layer: the settings dialog has a **Legal** section (EULA, privacy policy,
+  third-party notices, trademark notice, MIT licence) and the tray menu carries the same entry.
+  Each document opens in its own resizable, offline reader window that renders the copy bundled
+  in `resources\legal\`; links are limited to `bluepod.com.cn` / the GitHub repository and open
+  in the default browser. The installer licence page is unchanged and now points at
+  Settings → Legal.
+- `src/renderer/legal/` (reader page + styles + a dependency-free Markdown renderer) and
+  `src/legal-preload.js`. New smoke assertions: the five legal links exist and are translated,
+  the reader opens with the EULA (headings parsed, no raw `**` / `##` left), switching to the
+  privacy policy renders its table, and the English build must never render the Chinese file.
 - Bilingual interface: every user-visible string lives in `src/i18n/zh.js` / `src/i18n/en.js`;
   `npm run dist:en` produces the English installer, `npm run dist:zh` the Chinese one.
   `npm run smoke` covers the Chinese UI, `npm run smoke:en` fails if any CJK character is left

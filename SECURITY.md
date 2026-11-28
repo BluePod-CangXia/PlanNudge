@@ -16,7 +16,7 @@ receives fixes.
 
 Use GitHub's private reporting channel:
 
-1. Open <https://github.com/plannudge/plannudge/security/advisories/new>
+1. Open <https://github.com/BluePod-CangXia/PlanNudge/security/advisories/new>
 2. Describe the issue, the version, and the steps to reproduce.
 3. If the report is about the installer or a supply-chain problem, include the SHA-256 of
    the file you tested (Windows: `Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256`).

@@ -7,8 +7,8 @@ sync, no upsell. It is a frameless, always-on-top strip of cards: each card show
 how much time is left, and turns red as the deadline gets close. When the moment arrives — or a
 few minutes before it — the panel nudges you, then goes back to being quiet.
 
-- [Downloads](https://github.com/plannudge/plannudge/releases/latest)
-- [Website](https://plannudge.com) · [中文说明](#中文版--chinese-version)
+- [Downloads](https://github.com/BluePod-CangXia/PlanNudge/releases/latest)
+- [Website](https://bluepod.com.cn/plannudge.html) · [中文说明](#中文版--chinese-version)
 - [Privacy](docs/PRIVACY.md) · [EULA](docs/EULA.md) · [Third-party notices](THIRD-PARTY-NOTICES.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -54,8 +54,11 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
   in non-leap years); restoring it overwrites the in-progress member instead of duplicating it.
 - **Two-step destructive actions.** Deleting a plan and clearing the Done list both require a
   second click within a few seconds; nothing is wiped by a stray click.
-- **A settings dialog with three switches.** Edge auto-hide, chime, launch at login. The
-  version number is the only other thing on it.
+- **A settings dialog with three switches.** Edge auto-hide, chime, launch at login. Under them
+  sit the version number and a **Legal** section: the end-user licence agreement, privacy
+  policy, third-party notices, trademark notice and the MIT licence open in a separate,
+  resizable reader that renders the files bundled in `resources\legal\` — offline, with
+  "show in folder" and a link to the same text on GitHub. The same entry is in the tray menu.
 - **Everything on your machine.** Plans live in `%APPDATA%\PlanNudge\data\store.json`, written
   atomically (temp file + rename). The app makes **no network requests at all** — no update
   check, no telemetry, no crash reporting.
@@ -64,7 +67,7 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
 ## Install
 
 1. Download `PlanNudge-<version>-Setup.exe` from
-   [Releases](https://github.com/plannudge/plannudge/releases/latest).
+   [Releases](https://github.com/BluePod-CangXia/PlanNudge/releases/latest).
 2. Run it. The installer is per-user (no administrator rights), lets you choose the folder,
    and can create desktop / start-menu shortcuts.
 3. Windows SmartScreen will show **"Windows protected your PC"** because the build is not
@@ -72,8 +75,9 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
    verify the SHA-256 published with the release first. The exact command and the safety
    checklist are in [docs/INSTALL-AND-SAFETY.md](docs/INSTALL-AND-SAFETY.md).
 4. Nothing is hidden behind a website: the installer shows the licence before it copies files,
-   and the full texts (MIT licence, third-party notices, privacy policy, EULA) are placed in
-   `resources\legal\` inside the install folder.
+   the same full texts (MIT licence, third-party notices, privacy policy, EULA, trademark
+   notice) are placed in `resources\legal\` inside the install folder, and they can be read any
+   time from **Settings → Legal** without a network connection.
 
 The GitHub build is compiled with English as its interface language. The Chinese 中文版
 installer on the website is the same program, built with Chinese as its interface language;
@@ -152,7 +156,7 @@ docs/                    privacy policy, EULA, install/safety notes, maintainer 
 这是一个完全离线的 Windows 桌面提醒小工具：面板常驻屏幕边缘，卡片按执行时间排序，24 小时内
 显示秒级倒计时，到点前和执行时间各提醒一次，数据只存在本机，程序不联网。
 
-- **中文版下载（官网）**：<https://plannudge.com> — 软件栏中的「计划提醒」，免费下载
+- **中文版下载（官网）**：<https://bluepod.com.cn/plannudge.html> — 软件栏中的「计划提醒」，免费下载
 - 中文说明文档：[README.zh-CN.md](README.zh-CN.md) ·
   [隐私政策](docs/PRIVACY.zh-CN.md) · [最终用户许可协议](docs/EULA.zh-CN.md)
 - 中文版与 GitHub 上的英文版是同一个程序，安装后可在设置里切换界面语言，两者数据目录相同，

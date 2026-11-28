@@ -789,6 +789,7 @@ function bindEvents() {
   });
 
   bindSettingsEvents();
+  bindLegalLinks();
 }
 
 function completeReminder(id) {
@@ -996,6 +997,29 @@ function bindSettingsEvents() {
   });
   $('#setAutoLaunch').addEventListener('change', (event) => {
     toggleSetting({ autoLaunch: event.target.checked });
+  });
+}
+
+// 设置里的法律信息入口：打开主进程的离线阅读窗口（EULA / 隐私 / 第三方 / 商标 / MIT）
+function bindLegalLinks() {
+  $$('#settingsOverlay [data-legal]').forEach((link) => {
+    const open = () => {
+      try {
+        window.plannudge.openLegal(link.dataset.legal);
+      } catch (error) {
+        // 旧版主进程没有该通道时静默忽略
+      }
+    };
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      open();
+    });
+    link.addEventListener('keydown', (event) => {
+      // <a role="button"> 需要自己补键盘行为：Enter / 空格都算点击
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      open();
+    });
   });
 }
 

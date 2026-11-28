@@ -108,6 +108,23 @@ module.exports = {
   'settings.autoLaunch': 'Launch at login',
   'settings.autoLaunchHint': 'Start automatically after you sign in to Windows',
   'settings.autoLaunchNote': 'Launch at login requires the installed version',
+  'settings.legalTitle': 'Legal',
+  'settings.legalHint': 'Confirmed on the licence page at install time — read the full text again here, offline',
+
+  // — legal reader window (in-app copy of resources\legal\*) —
+  'legal.windowTitle': 'Legal · PlanNudge',
+  'legal.eula': 'End-user licence agreement',
+  'legal.privacy': 'Privacy policy',
+  'legal.thirdParty': 'Third-party notices',
+  'legal.trademark': 'Trademark notice',
+  'legal.license': 'MIT License',
+  'legal.tabsAria': 'Switch legal document',
+  'legal.loading': 'Loading…',
+  'legal.error': 'Could not read the document: {error}',
+  'legal.reveal': 'Show in folder',
+  'legal.online': 'View online',
+  'legal.close': 'Close',
+  'legal.footNote': 'The licence page shown by the installer matches this document; the files ship with the app and need no network.',
 
   // — alert box / toast card —
   'alert.chip': 'Reminder',
@@ -166,6 +183,7 @@ module.exports = {
   'tray.autoHide': 'Auto-hide at the edge',
   'tray.autoLaunch': 'Launch at login',
   'tray.openData': 'Open data file',
+  'tray.legal': 'Legal information',
   'tray.quit': 'Quit',
   'main.invalidData': 'The reminder data has an invalid shape',
   'main.defaultPlanTitle': 'PlanNudge',

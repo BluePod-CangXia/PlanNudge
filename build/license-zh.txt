@@ -24,6 +24,8 @@
 七、不得为修改版使用「PlanNudge」「计划提醒」名称或铃铛图标，使人误认为官方版本。
 
 完整文本：LICENSE、THIRD-PARTY-NOTICES.md、docs/EULA.zh-CN.md、
-docs/PRIVACY.zh-CN.md（安装后位于 resources\legal\ 下，或访问 https://plannudge.com）。
+docs/PRIVACY.zh-CN.md（安装后位于 resources\legal\ 下，或访问 https://bluepod.com.cn/plannudge.html）。
+
+安装完成后可随时在「设置 → 法律信息」中离线回看上述全文。
 
 点击「我同意」继续安装，点击「取消」退出。

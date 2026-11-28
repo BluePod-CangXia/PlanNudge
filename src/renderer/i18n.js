@@ -159,6 +159,13 @@
     });
     $('#autoLaunchNote').textContent = t('settings.autoLaunchNote');
 
+    // 设置里的法律信息分区（入口打开独立的离线阅读窗口）
+    $('#legalTitle').textContent = t('settings.legalTitle');
+    $('#legalSub').textContent = t('settings.legalHint');
+    $$('#settingsOverlay [data-legal]').forEach((link) => {
+      link.textContent = t('legal.' + link.dataset.legal);
+    });
+
     setLeadingText($('.alert-chip'), t('alert.chip'));
     setAttrs($('#btnCloseAlert'), {
       title: t('alert.closeTitle'),

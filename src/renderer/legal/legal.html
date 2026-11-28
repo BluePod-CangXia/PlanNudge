@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>法律信息</title>
+    <link rel="stylesheet" href="legal.css" />
+  </head>
+  <body>
+    <!-- 应用内的法律层：内容来自安装目录 resources\legal\（开发态读仓库根目录），
+         纯离线阅读，不发任何网络请求；文档里的链接只能点开官网 / GitHub 仓库 -->
+    <header class="legal-head">
+      <div class="legal-head-top">
+        <div class="legal-head-text">
+          <h1 id="legalDocTitle">法律信息</h1>
+          <p id="legalDocMeta" class="legal-meta"></p>
+        </div>
+        <div class="legal-head-actions">
+          <button type="button" id="btnReveal" class="ghost-btn">在文件夹中显示</button>
+          <button type="button" id="btnOnline" class="ghost-btn">在线查看</button>
+        </div>
+      </div>
+      <nav id="legalTabs" class="legal-tabs" aria-label="切换法律文档">
+        <button type="button" data-doc="eula">最终用户许可协议</button>
+        <button type="button" data-doc="privacy">隐私政策</button>
+        <button type="button" data-doc="thirdParty">第三方组件声明</button>
+        <button type="button" data-doc="trademark">商标说明</button>
+        <button type="button" data-doc="license">MIT 许可证</button>
+      </nav>
+    </header>
+
+    <main id="legalBody" class="legal-body" tabindex="0">
+      <div class="doc">
+        <p class="legal-state">正在读取…</p>
+      </div>
+    </main>
+
+    <footer class="legal-foot">
+      <p id="legalFootNote" class="legal-note"></p>
+      <button type="button" id="btnCloseLegal" class="primary-btn">关闭</button>
+    </footer>
+
+    <script src="legal.js"></script>
+  </body>
+</html>

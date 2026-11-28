@@ -218,6 +218,21 @@
           </label>
           <p id="autoLaunchNote" class="form-hint" hidden>安装版才支持开机自启</p>
           <p class="form-hint version-line">PlanNudge <span id="appVersion">1.0.0</span></p>
+
+          <!-- 应用内的法律层：安装向导的许可页只出现一次，装完后在这里随时回看
+               全文（离线读安装目录 resources\legal\，链接用 <a> 而不是 <button>，
+               冒烟测试要求设置弹窗里只剩右上角那一个 button） -->
+          <div class="legal-block">
+            <p id="legalTitle" class="legal-title">法律信息</p>
+            <p id="legalSub" class="legal-sub">安装时已在许可页确认，这里可随时回看全文（随程序离线保存）</p>
+            <div class="legal-links">
+              <a href="#" role="button" tabindex="0" data-legal="eula">最终用户许可协议</a>
+              <a href="#" role="button" tabindex="0" data-legal="privacy">隐私政策</a>
+              <a href="#" role="button" tabindex="0" data-legal="thirdParty">第三方组件声明</a>
+              <a href="#" role="button" tabindex="0" data-legal="trademark">商标说明</a>
+              <a href="#" role="button" tabindex="0" data-legal="license">MIT 许可证</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

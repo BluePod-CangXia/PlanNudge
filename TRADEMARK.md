@@ -30,10 +30,10 @@ Using the original name for your fork is the one thing the MIT License does not 
 
 ## Official channels
 
-- Source: <https://github.com/plannudge/plannudge>
-- Website / downloads: <https://plannudge.com>
+- Source: <https://github.com/BluePod-CangXia/PlanNudge>
+- Website / downloads: <https://bluepod.com.cn/plannudge.html>
 - Only these two places publish builds signed off by the maintainer. Any other download is
   unofficial; see `docs/INSTALL-AND-SAFETY.md`.
 
 Questions about use of the marks: open an issue at
-<https://github.com/plannudge/plannudge/issues>.
+<https://github.com/BluePod-CangXia/PlanNudge/issues>.

@@ -1,7 +1,7 @@
 {
   "appId": "com.plannudge.app",
   "productName": "PlanNudge",
-  "copyright": "Copyright © 2026 PlanNudge",
+  "copyright": "Copyright © 2026 Zhuo Wang",
   "directories": {
     "output": "dist",
     "buildResources": "build"

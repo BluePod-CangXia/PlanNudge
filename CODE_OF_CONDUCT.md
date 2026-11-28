@@ -39,7 +39,7 @@ Examples of unacceptable behaviour:
 
 Instances of abusive, harassing, or otherwise unacceptable behaviour may be reported to the
 maintainer via GitHub's
-[private abuse report form](https://github.com/plannudge/plannudge/security/advisories/new)
+[private abuse report form](https://github.com/BluePod-CangXia/PlanNudge/security/advisories/new)
 or by opening an issue asking for a private channel. All complaints will be reviewed and
 investigated promptly and fairly. The maintainer is obligated to respect the privacy and
 security of the reporter.

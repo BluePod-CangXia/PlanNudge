@@ -35,6 +35,8 @@ This installer contains PlanNudge, an offline desktop reminder widget.
    modified build in a way that suggests it is the official release.
 
 Full texts: LICENSE, THIRD-PARTY-NOTICES.md, docs/EULA.md, docs/PRIVACY.md
-(installed under resources\legal\ or available at https://plannudge.com).
+(installed under resources\legal\ or available at https://bluepod.com.cn/plannudge.html).
+
+After installation, open Settings → Legal to read all of the above offline.
 
 Click "I Agree" to install, or "Cancel" to abort.

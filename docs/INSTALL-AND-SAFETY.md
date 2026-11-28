@@ -19,8 +19,8 @@ Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 The printed hash must match the release note exactly. If it does not, delete the file and
-download it again from <https://github.com/plannudge/plannudge/releases/latest> or
-<https://plannudge.com>. Never run a build from anywhere else.
+download it again from <https://github.com/BluePod-CangXia/PlanNudge/releases/latest> or
+<https://bluepod.com.cn/plannudge.html>. Never run a build from anywhere else.
 
 ### What the installer does
 
@@ -32,7 +32,8 @@ download it again from <https://github.com/plannudge/plannudge/releases/latest> 
   your plans). Delete that folder manually for a full reset.
 - The full texts of the MIT licence, the third-party notices, the privacy policy and the end
   user licence agreement are copied to `resources\legal\` inside the install folder, so you can
-  read them offline without visiting any website.
+  read them offline without visiting any website. Inside the app, **Settings → Legal** (also
+  **tray → Legal information**) opens the same files in a read-only reader.
 
 ### If your antivirus flags it
 
@@ -57,8 +58,8 @@ false positive, check the hash (above). If it matches, you can:
 
 Only these two places publish official builds:
 
-- <https://github.com/plannudge/plannudge/releases> (English, English-first repo)
-- <https://plannudge.com> (中文版 download page)
+- <https://github.com/BluePod-CangXia/PlanNudge/releases> (English, English-first repo)
+- <https://bluepod.com.cn/plannudge.html> (中文版 download page)
 
 Anything else — mirror sites, file hosts, "cracked"/"portable" repacks — is **not ours**. A
 fork is legal under the MIT License, but we cannot vouch for it. See `TRADEMARK.md`.
@@ -82,7 +83,7 @@ Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 输出必须与发布说明完全一致。不一致就删掉，只从
-<https://github.com/plannudge/plannudge/releases/latest> 或 <https://plannudge.com> 重新下载，
+<https://github.com/BluePod-CangXia/PlanNudge/releases/latest> 或 <https://bluepod.com.cn/plannudge.html> 重新下载，
 **不要运行其他来源的安装包**。
 
 ### 安装程序做了什么
@@ -94,7 +95,8 @@ Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
 - 卸载时**保留** `%APPDATA%\PlanNudge\data\`（避免误卸载丢计划）；要彻底清除请手动删除该
   文件夹。
 - 安装目录下的 `resources\legal\` 里有 MIT 许可证、第三方声明、隐私政策、用户协议的完整文本，
-  离线可查，不需要访问任何网站。
+  离线可查，不需要访问任何网站。在应用里也可以点「设置 → 法律信息」（或托盘菜单「法律信息」）
+  直接读同一批文件。
 
 ### 杀毒软件报毒怎么办
 
@@ -116,8 +118,8 @@ Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
 
 官方渠道只有两个：
 
-- <https://github.com/plannudge/plannudge/releases>（英文版，GitHub 为主）
-- <https://plannudge.com>（中文版下载页）
+- <https://github.com/BluePod-CangXia/PlanNudge/releases>（英文版，GitHub 为主）
+- <https://bluepod.com.cn/plannudge.html>（中文版下载页）
 
 其他镜像站、网盘、所谓「绿色版 / 破解版」**都不是我们发布的**。按 MIT 许可证，别人做分支
 是合法的，但我们无法为其担保，详见 `TRADEMARK.md`。
