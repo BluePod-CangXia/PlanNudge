@@ -2,17 +2,18 @@
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const { t, raw } = window.I18N;
 
 const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
 // 提前提醒的上限（两年）与可选单位：「数量 + 单位」从分钟一直覆盖到年
 const MAX_REMIND_MIN = 60 * 24 * 366 * 2;
 const REMIND_UNITS = [
-  { minutes: 525600, label: '年' },
-  { minutes: 43200, label: '个月' },
-  { minutes: 10080, label: '周' },
-  { minutes: 1440, label: '天' },
-  { minutes: 60, label: '小时' }
+  { minutes: 525600, label: raw('unit.year') },
+  { minutes: 43200, label: raw('unit.month') },
+  { minutes: 10080, label: raw('unit.week') },
+  { minutes: 1440, label: raw('unit.day') },
+  { minutes: 60, label: raw('unit.hour') }
 ];
 
 const state = {
@@ -47,12 +48,13 @@ const picker = {
   viewMonth: 0
 };
 
-const WEEK_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
+const WEEK_LABELS = raw('date.weekdayShort');
 const MINUTE_STEP = 5;
 
 document.addEventListener('DOMContentLoaded', init);
 
 async function init() {
+  window.I18N.applyStaticText();
   bindEvents();
   subscribeToMain();
 
@@ -66,7 +68,7 @@ async function init() {
     state.inset = Boolean(snapshot.inset);
     state.alert = snapshot.alert || null;
   } catch (error) {
-    toast('读取本地数据失败：' + error.message);
+    toast(t('msg.loadFailed', { error: error.message }));
   }
 
   state.loaded = true;
@@ -170,15 +172,17 @@ function showAlert(payload) {
     return;
   }
   state.alert = payload;
-  $('#alertTitle').textContent = payload.title || '计划到点';
-  $('#alertTime').textContent = payload.dueAt ? `执行时间 ${formatDate(payload.dueAt)}` : '';
+  $('#alertTitle').textContent = payload.title || t('alert.title');
+  $('#alertTime').textContent = payload.dueAt
+    ? t('alert.dueAt', { time: formatDate(payload.dueAt) })
+    : '';
 
   const note = $('#alertNote');
   note.textContent = payload.note || '';
   note.hidden = !payload.note;
 
   const repeat = $('#alertRepeat');
-  repeat.textContent = payload.repeat ? `重复：${payload.repeat}` : '';
+  repeat.textContent = payload.repeat ? t('repeat.prefix', { repeat: payload.repeat }) : '';
   repeat.hidden = !payload.repeat;
 
   layer.hidden = false;
@@ -299,32 +303,48 @@ function renderList() {
 }
 
 function severityOf(reminder, now = Date.now()) {
-  if (reminder.done) return { key: 'done', text: '已完成' };
+  if (reminder.done) return { key: 'done', text: t('card.state.done') };
 
   const diff = reminder.dueAt - now;
   // 到点未完成：不显示任何计时，只用一句中性文案说明计划还没执行
-  if (diff < 0) return { key: 'overdue', text: '未执行' };
-  if (diff < DAY) return { key: 'urgent', text: `倒计时 ${clockText(diff)}` };
+  if (diff < 0) return { key: 'overdue', text: t('card.state.overdue') };
+  if (diff < DAY) return { key: 'urgent', text: t('card.state.countdown', { clock: clockText(diff) }) };
 
   const days = calendarDayGap(reminder.dueAt, now);
-  if (days <= 3) return { key: 'soon', text: `还有 ${days} 天` };
-  if (days <= 7) return { key: 'week', text: `还有 ${days} 天` };
-  if (days <= 30) return { key: 'month', text: `还有 ${days} 天` };
-  return { key: 'later', text: `还有 ${days} 天` };
+  if (days <= 3) return { key: 'soon', text: t('card.state.daysLeft', { days }) };
+  if (days <= 7) return { key: 'week', text: t('card.state.daysLeft', { days }) };
+  if (days <= 30) return { key: 'month', text: t('card.state.daysLeft', { days }) };
+  return { key: 'later', text: t('card.state.daysLeft', { days }) };
 }
 
 // 计划条右侧放大显示的剩余时间：24 小时内走秒表，其余按天；到点后不再计时
 function countdownOf(reminder, now = Date.now()) {
-  if (reminder.done) return { kind: 'done', value: '完成', unit: '', caption: '已完成' };
+  if (reminder.done) {
+    return {
+      kind: 'done',
+      value: t('card.count.done'),
+      unit: '',
+      caption: t('card.count.doneCaption')
+    };
+  }
 
   const diff = reminder.dueAt - now;
   // 到点未完成不再计时：卡片上不出现任何会走的数字，状态交给名称前的三角与右上角绑带
   if (diff < 0) return { kind: 'overdue', value: '', unit: '', caption: '' };
-  if (diff < DAY) return { kind: 'clock', value: clockText(diff), unit: '', caption: '距执行' };
+  if (diff < DAY) {
+    return { kind: 'clock', value: clockText(diff), unit: '', caption: t('card.caption.untilDue') };
+  }
 
   const days = calendarDayGap(reminder.dueAt, now);
-  if (days < 365) return { kind: 'days', value: String(days), unit: '天', caption: '距执行' };
-  return { kind: 'days', value: (days / 365).toFixed(1), unit: '年', caption: '距执行' };
+  if (days < 365) {
+    return { kind: 'days', value: String(days), unit: raw('unit.day'), caption: t('card.caption.untilDue') };
+  }
+  return {
+    kind: 'days',
+    value: (days / 365).toFixed(1),
+    unit: raw('unit.year'),
+    caption: t('card.caption.untilDue')
+  };
 }
 
 function countdownHtml(info) {
@@ -346,19 +366,25 @@ function cardTemplate(reminder, now) {
           <svg viewBox="0 0 24 24"><path class="wf-tri" d="M12 3.4 22.2 20.6H1.8z" /><path class="wf-mark" d="M12 9.2v5.4" /><circle class="wf-dot" cx="12" cy="17.4" r="1.15" /></svg>
         </span>`;
   // 到点未完成：右上角斜绑带只写一句“未执行”，卡片上不再出现任何计时数字
-  const overdueRibbon = '<span class="overdue-ribbon">未执行</span>';
+  const overdueRibbon = `<span class="overdue-ribbon">${escapeHtml(t('card.ribbon.overdue'))}</span>`;
   const note = reminder.note ? `<p class="card-note">${escapeHtml(reminder.note)}</p>` : '';
   const toggle = reminder.done
-    ? `<button type="button" class="icon-btn done-btn" data-action="restore" title="恢复为进行中" aria-label="恢复">
+    ? `<button type="button" class="icon-btn done-btn" data-action="restore" title="${escapeHtml(
+        t('card.restore')
+      )}" aria-label="${escapeHtml(t('card.restoreAria'))}">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-4-4 4-4" /><path d="M5 10h8.5a5 5 0 010 10H11" /></svg>
        </button>`
-    : `<button type="button" class="icon-btn done-btn" data-action="complete" title="标记完成" aria-label="标记完成">
+    : `<button type="button" class="icon-btn done-btn" data-action="complete" title="${escapeHtml(
+        t('card.complete')
+      )}" aria-label="${escapeHtml(t('card.completeAria'))}">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.4 4.4L19 7.2" /></svg>
        </button>`;
   // 已完成是存档记录，只留恢复与删除，不再提供编辑
   const edit = reminder.done
     ? ''
-    : `<button type="button" class="icon-btn edit-btn" data-action="edit" title="编辑" aria-label="编辑">
+    : `<button type="button" class="icon-btn edit-btn" data-action="edit" title="${escapeHtml(
+        t('card.edit')
+      )}" aria-label="${escapeHtml(t('card.editAria'))}">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19.4 8.6a2.1 2.1 0 00-3-3L5 17v3z" /><path d="M14.6 6.4l3 3" /></svg>
        </button>`;
 
@@ -380,7 +406,9 @@ function cardTemplate(reminder, now) {
       <div class="card-actions">
         ${toggle}
         ${edit}
-        <button type="button" class="icon-btn delete-btn" data-action="delete" title="删除（点击两次确认）" aria-label="删除">
+        <button type="button" class="icon-btn delete-btn" data-action="delete" title="${escapeHtml(
+          t('card.delete')
+        )}" aria-label="${escapeHtml(t('card.deleteAria'))}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V5h5v2M6.5 7l1 13h9l1-13" /></svg>
         </button>
       </div>
@@ -394,19 +422,19 @@ function emptyTemplate() {
         <span class="empty-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.2" /></svg>
         </span>
-        <h3>还没有完成的计划</h3>
-        <p>把计划标记完成后，会在这里留下记录，方便回顾。</p>
+        <h3>${escapeHtml(t('list.emptyDoneTitle'))}</h3>
+        <p>${escapeHtml(t('list.emptyDoneBody'))}</p>
       </div>`;
   }
   return `<div class="empty">
       <span class="empty-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 7.6V12l3 1.9" /></svg>
       </span>
-      <h3>还没有计划</h3>
-      <p>添加第一条计划，面板会按时间排序，并在距执行不足 24 小时时自动倒计时。</p>
+      <h3>${escapeHtml(t('list.emptyActiveTitle'))}</h3>
+      <p>${escapeHtml(t('list.emptyActiveBody'))}</p>
       <button type="button" class="primary-btn" data-action="new">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        新建计划
+        ${escapeHtml(t('list.emptyAdd'))}
       </button>
     </div>`;
 }
@@ -427,7 +455,7 @@ function syncClearButton() {
     resetClearButton();
     return;
   }
-  if (button.dataset.confirmed !== '1') setClearLabel('清空');
+  if (button.dataset.confirmed !== '1') setClearLabel(t('footer.clear'));
 }
 
 function setClearLabel(text) {
@@ -442,7 +470,7 @@ function resetClearButton() {
   if (!button) return;
   delete button.dataset.confirmed;
   button.classList.remove('confirming');
-  setClearLabel('清空');
+  setClearLabel(t('footer.clear'));
 }
 
 // 防呆：第一次点只变成确认态（4 秒后自动还原），再点一次才真的清空
@@ -454,7 +482,7 @@ function handleClearDone(button) {
     clearTimeout(clearTimer);
     button.dataset.confirmed = '1';
     button.classList.add('confirming');
-    setClearLabel('确认清空');
+    setClearLabel(t('footer.clearConfirm'));
     clearTimer = setTimeout(() => {
       clearTimer = null;
       resetClearButton();
@@ -465,7 +493,7 @@ function handleClearDone(button) {
   resetClearButton();
   state.reminders = state.reminders.filter((item) => !item.done);
   render();
-  persist(`已清空 ${count} 条完成记录`);
+  persist(t('msg.cleared', { count }));
 }
 
 // 缩进后露在屏幕边缘的窄条：颜色跟随最近一项的时效（别把提醒闪烁的类名冲掉）
@@ -473,10 +501,12 @@ function updateEdgeIndicator(now = Date.now()) {
   const handle = $('#insetHandle');
   if (!handle) return;
   const next = nextActive();
-  const severity = next ? severityOf(next, now) : { key: 'done', text: '暂无' };
+  const severity = next ? severityOf(next, now) : { key: 'done', text: t('card.caption.none') };
   handle.classList.remove('sev-later', 'sev-month', 'sev-week', 'sev-soon', 'sev-urgent', 'sev-overdue', 'sev-done');
   handle.classList.add('inset-handle', `sev-${severity.key}`);
-  handle.title = next ? `下一项 · ${severity.text} · 移入展开面板` : '移入展开面板';
+  handle.title = next
+    ? t('card.insetNext', { state: severity.text })
+    : t('inset.expandHint');
 }
 
 function tick() {
@@ -523,7 +553,7 @@ function closeWindow() {
   try {
     window.plannudge.hide();
   } catch (error) {
-    toast('关闭面板失败：' + error.message);
+    toast(t('msg.hideFailed', { error: error.message }));
   }
 }
 
@@ -566,7 +596,7 @@ function resetAlertProgress(reminder) {
 function openEditor(reminder = null) {
   closeAllOverlays();
   state.editingId = reminder ? reminder.id : null;
-  $('#editorTitle').textContent = reminder ? '编辑计划' : '新建计划';
+  $('#editorTitle').textContent = reminder ? t('editor.editTitle') : t('editor.newTitle');
   $('#editorError').hidden = true;
 
   const due = reminder ? reminder.dueAt : nextDefaultDue();
@@ -599,7 +629,7 @@ function handleEditorSubmit(event) {
 
   const title = $('#fTitle').value.trim();
   if (!title) {
-    fail('请填写计划标题');
+    fail(t('editor.errorTitle'));
     $('#fTitle').focus();
     return;
   }
@@ -607,7 +637,7 @@ function handleEditorSubmit(event) {
   // 日期与时间由自绘选择器直接写进 state.editorDue，选中即生效
   const dueAt = state.editorDue;
   if (!Number.isFinite(dueAt) || dueAt <= 0) {
-    fail('请选择有效的执行日期和时间');
+    fail(t('editor.errorDue'));
     openPicker();
     return;
   }
@@ -650,7 +680,7 @@ function handleEditorSubmit(event) {
   state.editingId = null;
   closeAllOverlays();
   render();
-  persist(editingId ? '计划已更新' : '已添加计划');
+  persist(editingId ? t('msg.updated') : t('msg.added'));
 }
 
 function bindEvents() {
@@ -769,7 +799,7 @@ function completeReminder(id) {
     reminder.done = true;
     reminder.doneAt = Date.now();
     render();
-    persist('已完成，可在“已完成”中查看');
+    persist(t('msg.completed'));
     return;
   }
 
@@ -805,7 +835,7 @@ function completeReminder(id) {
 
   state.reminders.push(record);
   render();
-  persist(`已完成本次 · 下次 ${formatDate(next)}`);
+  persist(t('msg.completedNext', { next: formatDate(next) }));
 }
 
 function restoreReminder(id) {
@@ -830,7 +860,7 @@ function restoreReminder(id) {
     state.reminders = state.reminders.filter((item) => item.id !== reminder.id);
     state.view = 'active';
     render();
-    persist('已恢复并覆盖回进行中的计划');
+    persist(t('msg.restoredOverwrite'));
     return;
   }
 
@@ -839,7 +869,7 @@ function restoreReminder(id) {
   resetAlertProgress(reminder);
   state.view = 'active';
   render();
-  persist('已恢复为进行中');
+  persist(t('msg.restored'));
 }
 
 function handleDelete(button, id) {
@@ -848,7 +878,7 @@ function handleDelete(button, id) {
     deleteTimer = null;
     state.reminders = state.reminders.filter((item) => item.id !== id);
     render();
-    persist('已删除计划');
+    persist(t('msg.deleted'));
     return;
   }
 
@@ -858,7 +888,7 @@ function handleDelete(button, id) {
   if (!fresh) return;
   fresh.dataset.confirmed = '1';
   fresh.classList.add('confirming');
-  fresh.textContent = '确认?';
+  fresh.textContent = t('card.confirm');
 
   deleteTimer = setTimeout(() => {
     deleteTimer = null;
@@ -879,7 +909,7 @@ function persist(message) {
       if (message) toast(message);
     })
     .catch((error) => {
-      toast('保存失败：' + error.message);
+      toast(t('msg.saveFailed', { error: error.message }));
       return reloadState();
     });
   return saveChain;
@@ -891,7 +921,7 @@ async function reloadState() {
     state.reminders = Array.isArray(snapshot.reminders) ? snapshot.reminders : [];
     render();
   } catch (error) {
-    toast('重新读取数据失败：' + error.message);
+    toast(t('msg.reloadFailed', { error: error.message }));
   }
 }
 
@@ -974,7 +1004,7 @@ async function toggleSetting(patch) {
     const settings = await window.plannudge.updateSettings(patch);
     if (settings) state.settings = { ...state.settings, ...settings };
   } catch (error) {
-    toast('设置保存失败：' + error.message);
+    toast(t('msg.settingsFailed', { error: error.message }));
   }
   syncSettingsForm();
 }
@@ -1011,17 +1041,25 @@ function calendarDayGap(ts, now = Date.now()) {
 // 卡片 / 提醒框里的执行时间：一直带年份（2026年12月5日 周六 17:00），不用猜是哪一年
 function formatDate(ts) {
   const date = new Date(ts);
-  const weekday = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()];
+  const months = raw('date.months');
+  const weekday = raw('date.weekdays')[date.getDay()];
   const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${weekday} ${time}`;
+  return t('date.full', {
+    y: date.getFullYear(),
+    m: months[date.getMonth()],
+    mon: months[date.getMonth()],
+    d: date.getDate(),
+    weekday,
+    time
+  });
 }
 
 function repeatLabel(repeat) {
-  if (repeat === 'daily') return '每天';
-  if (repeat === 'weekly') return '每周';
-  if (repeat === 'monthly') return '每月';
-  if (repeat === 'yearly') return '每年';
-  return '不重复';
+  if (repeat === 'daily') return t('repeat.daily');
+  if (repeat === 'weekly') return t('repeat.weekly');
+  if (repeat === 'monthly') return t('repeat.monthly');
+  if (repeat === 'yearly') return t('repeat.yearly');
+  return t('repeat.none');
 }
 
 // 把分钟数拆成「数量 + 单位」：能整除大单位就用大单位，编辑器里回填时用
@@ -1032,7 +1070,7 @@ function remindParts(totalMinutes) {
       return { value: value / unit.minutes, unit: unit.label, minutes: unit.minutes };
     }
   }
-  return { value, unit: '分钟', minutes: 1 };
+  return { value, unit: raw('unit.minute'), minutes: 1 };
 }
 
 function truncate(text, length) {
@@ -1082,24 +1120,32 @@ function setEditorDue(ts, options = {}) {
 
 function dueDateText(ts) {
   const date = new Date(ts);
-  const weekday = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()];
-  const monthDay = `${date.getMonth() + 1}月${date.getDate()}日 ${weekday}`;
+  const months = raw('date.months');
+  const weekday = raw('date.weekdays')[date.getDay()];
+  const monthDay = t('date.monthDay', {
+    m: months[date.getMonth()],
+    mon: months[date.getMonth()],
+    d: date.getDate(),
+    weekday
+  });
   const now = new Date();
   if (date.getFullYear() === now.getFullYear()) return monthDay;
-  return `${pad(date.getFullYear() % 100)}年${monthDay}`;
+  return t('date.shortYear', { yy: pad(date.getFullYear() % 100), monthDay });
 }
 
 function dueRelativeText(ts) {
   const diff = ts - Date.now();
-  if (diff < 0) return '时间已过';
-  if (diff < 60000) return '即将到点';
-  if (diff < HOUR) return `还有 ${Math.max(1, Math.round(diff / 60000))} 分钟`;
+  if (diff < 0) return t('editor.relativePast');
+  if (diff < 60000) return t('editor.relativeSoon');
+  if (diff < HOUR) return t('editor.relativeMinutes', { n: Math.max(1, Math.round(diff / 60000)) });
   if (diff < DAY) {
     const hours = Math.floor(diff / HOUR);
     const minutes = Math.round((diff % HOUR) / 60000);
-    return minutes ? `还有 ${hours} 小时 ${minutes} 分` : `还有 ${hours} 小时`;
+    return minutes
+      ? t('editor.relativeHoursMinutes', { h: hours, m: minutes })
+      : t('editor.relativeHours', { h: hours });
   }
-  return `还有 ${calendarDayGap(ts)} 天`;
+  return t('editor.relativeDays', { n: calendarDayGap(ts) });
 }
 
 function sameDay(a, b) {
@@ -1109,7 +1155,7 @@ function sameDay(a, b) {
 function renderDueFields() {
   const ts = state.editorDue;
   const hasDue = Number.isFinite(ts) && ts > 0;
-  $('#dueDateText').textContent = hasDue ? dueDateText(ts) : '选择日期';
+  $('#dueDateText').textContent = hasDue ? dueDateText(ts) : t('editor.datePlaceholder');
   $('#dueTimeText').textContent = hasDue ? toTimeInput(ts) : '--:--';
   const relative = $('#dueRelative');
   relative.textContent = hasDue ? dueRelativeText(ts) : '';
@@ -1199,14 +1245,20 @@ function datePanelTemplate() {
 
   return `
     <div class="due-panel-head">
-      <button type="button" class="due-nav" data-month="-1" aria-label="上个月">
+      <button type="button" class="due-nav" data-month="-1" aria-label="${escapeHtml(t('editor.prevMonth'))}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
       </button>
-      <span class="due-month">${picker.viewYear} 年 ${picker.viewMonth + 1} 月</span>
-      <button type="button" class="due-nav" data-month="1" aria-label="下个月">
+      <span class="due-month">${escapeHtml(
+        t('editor.monthHeader', {
+          y: picker.viewYear,
+          m: picker.viewMonth + 1,
+          mon: raw('date.months')[picker.viewMonth]
+        })
+      )}</span>
+      <button type="button" class="due-nav" data-month="1" aria-label="${escapeHtml(t('editor.nextMonth'))}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg>
       </button>
-      <button type="button" class="due-quick" data-pick="today">今天</button>
+      <button type="button" class="due-quick" data-pick="today">${escapeHtml(t('editor.today'))}</button>
     </div>
     <div class="cal">
       <div class="cal-week">${WEEK_LABELS.map((label) => `<span>${label}</span>`).join('')}</div>
@@ -1239,17 +1291,17 @@ function timePanelTemplate() {
     </div>
     <div class="time-wheels">
       <div class="wheel-col">
-        <span class="wheel-unit">时</span>
-        <div class="wheel" data-wheel="hour" role="listbox" aria-label="小时">${padCell}${hours.join('')}${padCell}</div>
+        <span class="wheel-unit">${escapeHtml(t('editor.hourUnit'))}</span>
+        <div class="wheel" data-wheel="hour" role="listbox" aria-label="${escapeHtml(t('editor.hourAria'))}">${padCell}${hours.join('')}${padCell}</div>
       </div>
       <span class="time-colon" aria-hidden="true">:</span>
       <div class="wheel-col">
-        <span class="wheel-unit">分</span>
-        <div class="wheel" data-wheel="minute" role="listbox" aria-label="分钟">${padCell}${minutes.join('')}${padCell}</div>
+        <span class="wheel-unit">${escapeHtml(t('editor.minuteUnit'))}</span>
+        <div class="wheel" data-wheel="minute" role="listbox" aria-label="${escapeHtml(t('editor.minuteAria'))}">${padCell}${minutes.join('')}${padCell}</div>
       </div>
     </div>
     <div class="due-panel-foot">
-      <span class="due-hint">点分钟即写入并收起</span>
+      <span class="due-hint">${escapeHtml(t('editor.wheelHint'))}</span>
     </div>
   `;
 }

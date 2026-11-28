@@ -9,6 +9,9 @@ function subscribe(channel, callback) {
 }
 
 contextBridge.exposeInMainWorld('plannudge', {
+  // Localisation payload ({ locale, strings }) resolved once by the main process. The
+  // synchronous call is fine here: it happens once, before the first render.
+  i18n: ipcRenderer.sendSync('i18n:payload') || { locale: 'zh', strings: {} },
   getState: () => ipcRenderer.invoke('app:get-state'),
   saveReminders: (list) => ipcRenderer.invoke('reminders:save', list),
   updateSettings: (patch) => ipcRenderer.invoke('settings:update', patch),

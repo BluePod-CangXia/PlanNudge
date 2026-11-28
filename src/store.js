@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const i18n = require('./i18n');
 
 const DAY = 24 * 60 * 60 * 1000;
 const REPEATS = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
@@ -57,7 +58,7 @@ function normalizeReminder(input) {
     id,
     // 重复计划的历次执行共用一个 seriesId，完成记录靠它找回系列里进行中的那条
     seriesId: typeof input.seriesId === 'string' && input.seriesId ? input.seriesId.slice(0, 64) : id,
-    title: String(input.title || '').trim().slice(0, 80) || '未命名计划',
+    title: String(input.title || '').trim().slice(0, 80) || i18n.t('store.untitled'),
     note: String(input.note || '').slice(0, 500),
     dueAt: Math.round(dueAt),
     // 提前量：任意分钟数（1 分钟 ~ 两年），前端按「数量 + 单位」换算
@@ -108,7 +109,7 @@ class Store {
       this.data = normalizeData(JSON.parse(raw));
     } catch (error) {
       if (error.code !== 'ENOENT') {
-        console.warn('[store] 读取数据失败，使用默认数据：', error.message);
+        console.warn(i18n.t('log.storeLoadFailed'), error.message);
       }
       this.data = defaultData();
     }

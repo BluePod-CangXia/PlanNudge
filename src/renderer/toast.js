@@ -6,6 +6,50 @@
 const DAY = 24 * 60 * 60 * 1000;
 const $ = (selector) => document.querySelector(selector);
 
+// 语言包由主进程通过 toast-preload 传进来（沙箱渲染进程不能 require 本地模块）
+const I18N_BRIDGE = (window.plannudgeToast && window.plannudgeToast.i18n) || {
+  locale: 'zh',
+  strings: {}
+};
+const STRINGS = I18N_BRIDGE.strings || {};
+
+function raw(key) {
+  return STRINGS[key] !== undefined ? STRINGS[key] : key;
+}
+
+function t(key, params) {
+  const value = raw(key);
+  if (typeof value !== 'string' || !params) return value;
+  return value.replace(/\{(\w+)\}/g, (match, name) =>
+    params[name] === undefined || params[name] === null ? match : String(params[name])
+  );
+}
+
+function setLeadingText(el, text) {
+  if (!el) return;
+  const nodes = Array.prototype.slice.call(el.childNodes).filter((node) => node.nodeType === 3);
+  const target = nodes.find((node) => node.nodeValue.trim() !== '') || nodes[nodes.length - 1];
+  if (target) {
+    target.nodeValue = text + (/\s$/.test(target.nodeValue) ? ' ' : '');
+    return;
+  }
+  el.insertBefore(document.createTextNode(text + ' '), el.firstChild);
+}
+
+function applyStaticText() {
+  document.documentElement.lang = I18N_BRIDGE.locale === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('toast.pageTitle');
+  setLeadingText($('.toast-chip'), t('toast.heading'));
+  const close = $('#btnToastClose');
+  if (close) {
+    close.setAttribute('title', t('toast.closeTitle'));
+    close.setAttribute('aria-label', t('toast.closeAria'));
+  }
+  $('#toastTitle').textContent = t('toast.heading');
+  $('#toastCard').setAttribute('title', t('toast.cardTitle'));
+  $('#toastLabel').textContent = t('toast.label.untilDue');
+}
+
 let payload = null;
 let tickTimer = null;
 let audioCtx = null;
@@ -34,22 +78,48 @@ function timeText(ts) {
   const date = new Date(ts);
   const now = new Date();
   const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const months = raw('date.months');
+  const weekdays = raw('date.weekdays');
   const dayGap = calendarDayGap(ts, now.getTime());
-  if (dayGap === 0) return `今天 ${time}`;
-  if (dayGap === 1) return `明天 ${time}`;
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${weekdays[date.getDay()]} ${time}`;
+  if (dayGap === 0) return t('date.today', { time });
+  if (dayGap === 1) return t('date.tomorrow', { time });
+  return t('date.full', {
+    y: date.getFullYear(),
+    m: months[date.getMonth()],
+    mon: months[date.getMonth()],
+    d: date.getDate(),
+    weekday: weekdays[date.getDay()],
+    time
+  });
 }
 
 // 倒计时：24 小时内走秒表，其余按天 / 年；到点后只写一句「已到时间」
 function countdownInfo(dueAt, now) {
   const diff = dueAt - now;
-  if (diff <= 0) return { tone: 'overdue', label: '状态', text: '已到时间', clock: false };
-  if (diff < DAY) return { tone: 'urgent', label: '距执行', text: clockText(diff), clock: true };
+  if (diff <= 0) {
+    return { tone: 'overdue', label: t('toast.label.status'), text: t('toast.text.due'), clock: false };
+  }
+  if (diff < DAY) {
+    return {
+      tone: 'urgent',
+      label: t('toast.label.untilDue'),
+      text: clockText(diff),
+      clock: true
+    };
+  }
   const days = calendarDayGap(dueAt, now);
-  if (days <= 3) return { tone: 'soon', label: '还有', text: `${days} 天`, clock: false };
-  if (days < 365) return { tone: 'later', label: '还有', text: `${days} 天`, clock: false };
-  return { tone: 'later', label: '还有', text: `${(days / 365).toFixed(1)} 年`, clock: false };
+  if (days <= 3) {
+    return { tone: 'soon', label: t('toast.label.remaining'), text: `${days} ${raw('unit.day')}`, clock: false };
+  }
+  if (days < 365) {
+    return { tone: 'later', label: t('toast.label.remaining'), text: `${days} ${raw('unit.day')}`, clock: false };
+  }
+  return {
+    tone: 'later',
+    label: t('toast.label.remaining'),
+    text: `${(days / 365).toFixed(1)} ${raw('unit.year')}`,
+    clock: false
+  };
 }
 
 function render() {
@@ -114,14 +184,14 @@ function playChime() {
 
 function apply(next) {
   payload = {
-    title: String((next && next.title) || '计划到点'),
+    title: String((next && next.title) || t('toast.heading')),
     dueAt: Number(next && next.dueAt) || Date.now(),
     sound: !next || next.sound !== false
   };
 
   $('#toastTitle').textContent = payload.title;
-  $('#toastTime').textContent = `执行时间 ${timeText(payload.dueAt)}`;
-  $('#toastCard').title = `点击打开面板 · ${payload.title}`;
+  $('#toastTime').textContent = t('alert.dueAt', { time: timeText(payload.dueAt) });
+  $('#toastCard').setAttribute('title', t('toast.cardTitleWithName', { title: payload.title }));
   render();
 
   if (tickTimer) clearInterval(tickTimer);
@@ -137,6 +207,7 @@ function apply(next) {
 }
 
 window.plannudgeToast.onShow(apply);
+applyStaticText();
 
 // 点卡片本体：打开面板
 $('#toastCard').addEventListener('click', (event) => {

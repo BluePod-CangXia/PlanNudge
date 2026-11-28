@@ -15,6 +15,9 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { Store, DAY, clamp } = require('./store');
+const i18n = require('./i18n');
+
+const t = (key, params) => i18n.t(key, params);
 
 const IS_SMOKE = process.env.PLANNUDGE_SMOKE === '1';
 const APP_ID = 'com.plannudge.app';
@@ -91,10 +94,10 @@ if (IS_SMOKE) {
 const pad = (value) => String(value).padStart(2, '0');
 
 function repeatLabel(repeat) {
-  if (repeat === 'daily') return '每天';
-  if (repeat === 'weekly') return '每周';
-  if (repeat === 'monthly') return '每月';
-  if (repeat === 'yearly') return '每年';
+  if (repeat === 'daily') return t('repeat.daily');
+  if (repeat === 'weekly') return t('repeat.weekly');
+  if (repeat === 'monthly') return t('repeat.monthly');
+  if (repeat === 'yearly') return t('repeat.yearly');
   return '';
 }
 
@@ -109,13 +112,14 @@ function calendarDayGap(ts, now = Date.now()) {
 
 function relativeText(dueAt) {
   const diff = dueAt - Date.now();
-  if (diff < 0) return '时间已到';
-  if (diff < 3600000) return `还有 ${Math.max(1, Math.round(diff / 60000))} 分钟`;
+  if (diff < 0) return t('relative.due');
+  if (diff < 3600000) return t('relative.minutes', { n: Math.max(1, Math.round(diff / 60000)) });
   if (diff < DAY) {
     const total = Math.floor(diff / 1000);
-    return `倒计时${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+    const clock = `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+    return t('relative.countdown', { c: clock });
   }
-  return `还有 ${calendarDayGap(dueAt)} 天`;
+  return t('relative.days', { n: calendarDayGap(dueAt) });
 }
 
 function truncate(text, length) {
@@ -147,11 +151,11 @@ function migrateLegacyData() {
       if (!fs.existsSync(source)) continue;
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(source, target);
-      console.log('[migrate] 已从旧版本迁移数据：', source);
+      console.log(t('log.migrated'), source);
       return;
     }
   } catch (error) {
-    console.warn('[migrate] 迁移旧数据失败：', error.message);
+    console.warn(t('log.migrateFailed'), error.message);
   }
 }
 
@@ -412,7 +416,7 @@ function animateWindowTo(target, duration = 190) {
         win.setPosition(point.x, point.y, false);
       } catch (error) {
         // 动画途中窗口被销毁 / 系统拒绝这次移动：直接落到终点，不要抛进定时器里
-        console.warn('[window] 滑动动画中止：', error && error.message);
+        console.warn(t('log.animationAborted'), error && error.message);
         // 落到终点：即使系统拒绝了某一帧，也不能把面板留在半路上
         try {
           win.setPosition(to.x, to.y, false);
@@ -626,8 +630,8 @@ function seedSmokeData() {
     reminders: [
       {
         id: 'smoke-o',
-        title: '冒烟测试 · 未执行',
-        note: '到点未完成：名称前有叹号三角，右上角是黄色斜绑带「未执行」，卡片上不显示任何计时。',
+        title: t('smoke.o.title'),
+        note: t('smoke.o.note'),
         dueAt: now - 2 * DAY - 3 * 3600000,
         remindBeforeMin: 0,
         repeat: 'none',
@@ -636,8 +640,8 @@ function seedSmokeData() {
       },
       {
         id: 'smoke-c',
-        title: '冒烟测试 · 24 小时内',
-        note: '距离执行不足 24 小时，应显示红色倒计时。',
+        title: t('smoke.c.title'),
+        note: t('smoke.c.note'),
         dueAt: now + 5 * 3600000,
         remindBeforeMin: 30,
         repeat: 'none',
@@ -646,8 +650,8 @@ function seedSmokeData() {
       },
       {
         id: 'smoke-b',
-        title: '冒烟测试 · 三天内',
-        note: '3 天内应显示黄色。',
+        title: t('smoke.b.title'),
+        note: t('smoke.b.note'),
         dueAt: now + 2 * DAY + 3600000,
         remindBeforeMin: 60,
         repeat: 'weekly',
@@ -656,8 +660,8 @@ function seedSmokeData() {
       },
       {
         id: 'smoke-a',
-        title: '冒烟测试 · 一个月内',
-        note: '30 天内应显示黄色。',
+        title: t('smoke.a.title'),
+        note: t('smoke.a.note'),
         dueAt: now + 10 * DAY,
         remindBeforeMin: 1440,
         repeat: 'none',
@@ -666,8 +670,8 @@ function seedSmokeData() {
       },
       {
         id: 'smoke-d',
-        title: '冒烟测试 · 一个月以上',
-        note: '超过 30 天应显示蓝色。',
+        title: t('smoke.d.title'),
+        note: t('smoke.d.note'),
         dueAt: now + 90 * DAY,
         remindBeforeMin: 0,
         repeat: 'none',
@@ -676,8 +680,8 @@ function seedSmokeData() {
       },
       {
         id: 'smoke-e',
-        title: '冒烟测试 · 已完成',
-        note: '已完成应显示绿色并带删除线。',
+        title: t('smoke.e.title'),
+        note: t('smoke.e.note'),
         dueAt: now + 2 * DAY,
         remindBeforeMin: 0,
         repeat: 'none',
@@ -710,7 +714,7 @@ function createWindow() {
     fullscreenable: false,
     skipTaskbar: true,
     show: false,
-    title: '计划提醒',
+    title: t('app.title'),
     icon: assetPath('icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -915,10 +919,10 @@ function startPowerWatch() {
   const resync = (reason) => {
     scheduleNotifications({ catchUp: true });
     refreshTray();
-    console.log('[power] 已重新排期：', reason);
+    console.log(t('log.powerResync'), reason);
   };
-  powerMonitor.on('resume', () => resync('系统唤醒'));
-  powerMonitor.on('unlock-screen', () => resync('屏幕解锁'));
+  powerMonitor.on('resume', () => resync(t('power.resume')));
+  powerMonitor.on('unlock-screen', () => resync(t('power.unlock')));
 }
 
 function fireNotification(id, dueAt) {
@@ -1086,7 +1090,7 @@ function toastPage() {
 function toastPayload(state) {
   if (!state) return null;
   return {
-    title: state.title || '计划到点',
+    title: state.title || t('alert.title'),
     dueAt: Number(state.dueAt) || Date.now(),
     sound: store ? store.settings.sound !== false : true
   };
@@ -1139,7 +1143,7 @@ function createToastWindow() {
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: true,
-    title: '计划提醒 · 到点提醒',
+    title: t('toast.pageTitle'),
     webPreferences: {
       preload: path.join(__dirname, 'toast-preload.js'),
       contextIsolation: true,
@@ -1172,7 +1176,7 @@ function showToast(state) {
   try {
     target.setBounds(toastBounds());
   } catch (error) {
-    console.warn('[toast] 提醒卡定位失败：', error.message);
+    console.warn(t('log.toastFailed'), error.message);
   }
   if (toastReady) target.webContents.send('toast:show', payload);
   else toastPending = payload;
@@ -1208,50 +1212,50 @@ function refreshTray() {
   const next = nextReminder();
   tray.setToolTip(
     next
-      ? `计划提醒 · ${truncate(next.title, 16)} · ${relativeText(next.dueAt)}`
-      : '计划提醒 · 暂无待办计划'
+      ? t('tray.modulesTitle', { title: truncate(next.title, 16), relative: relativeText(next.dueAt) })
+      : t('tray.nothing')
   );
 
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: `进行中的计划：${active.length} 项`, enabled: false },
+      { label: t('tray.activeCount', { count: active.length }), enabled: false },
       { type: 'separator' },
       {
-        label: win && win.isVisible() ? '隐藏面板' : '显示面板',
+        label: win && win.isVisible() ? t('tray.hide') : t('tray.show'),
         click: () => {
           if (win && win.isVisible()) hideWindow();
           else revealWindow();
         }
       },
       {
-        label: '新建计划',
+        label: t('tray.newPlan'),
         click: () => {
           revealWindow();
           if (win) win.webContents.send('ui:new');
         }
       },
       {
-        label: '重置窗口位置',
+        label: t('tray.resetPosition'),
         click: () => resetPosition()
       },
       { type: 'separator' },
       {
-        label: '贴边自动缩进',
+        label: t('tray.autoHide'),
         type: 'checkbox',
         checked: store.settings.autoHide !== false,
         click: (item) => updateSettingsPatch({ autoHide: item.checked })
       },
       {
-        label: '开机自动启动',
+        label: t('tray.autoLaunch'),
         type: 'checkbox',
         checked: Boolean(store.settings.autoLaunch),
         enabled: app.isPackaged,
         click: (item) => updateSettingsPatch({ autoLaunch: item.checked })
       },
       { type: 'separator' },
-      { label: '打开数据文件', click: openDataFolder },
+      { label: t('tray.openData'), click: openDataFolder },
       {
-        label: '退出',
+        label: t('tray.quit'),
         click: () => {
           quitting = true;
           app.quit();
@@ -1311,6 +1315,11 @@ function resetPosition() {
 }
 
 function registerIpc() {
+  // 沙箱里的 preload 用同步 IPC 取一次语言包（渲染进程不能 require 本地模块）
+  ipcMain.on('i18n:payload', (event) => {
+    event.returnValue = i18n.payload();
+  });
+
   ipcMain.handle('app:get-state', () => ({
     reminders: store.reminders,
     settings: store.settings,
@@ -1323,7 +1332,7 @@ function registerIpc() {
   }));
 
   ipcMain.handle('reminders:save', (event, list) => {
-    if (!Array.isArray(list)) throw new Error('提醒数据格式不正确');
+    if (!Array.isArray(list)) throw new Error(t('main.invalidData'));
     store.reminders = list;
     store.save();
     // 提醒框对应的计划被完成 / 删除后，提醒框一起收掉（不用再缩回去）
@@ -1368,6 +1377,11 @@ function registerIpc() {
 }
 
 async function init() {
+  // 语言必须在创建任何窗口 / 托盘之前定下来：
+  // 环境变量 → 构建时写入的语言戳 → 系统语言 → 中文
+  i18n.setLocale(i18n.resolve(app.getLocale()));
+  process.env.PLANNUDGE_LOCALE = i18n.getLocale();
+
   if (IS_SMOKE) seedSmokeData();
 
   store = new Store(dataFile());
@@ -1429,7 +1443,114 @@ function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// 英文构建的冒烟测试：只验证「界面里没有一个中文字符」+ 关键交互，
+// 中文的几百条断言仍由 npm run smoke（zh）覆盖。
+async function runEnglishSmokeTests() {
+  const errors = [];
+  try {
+    if (!win) throw new Error('main window was not created');
+    if (win.webContents.isLoading()) {
+      await new Promise((resolve) => win.webContents.once('did-finish-load', resolve));
+    }
+    await wait(900);
+
+    const snapshot = await win.webContents.executeJavaScript(`(() => {
+      const cjk = /[\\u4e00-\\u9fff]/;
+      const texts = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        const value = String(node.nodeValue || '').trim();
+        if (value) texts.push(value);
+        node = walker.nextNode();
+      }
+      const badTexts = texts.filter((value) => cjk.test(value));
+      const badAttrs = [];
+      document.querySelectorAll('[title], [aria-label], [placeholder]').forEach((el) => {
+        ['title', 'aria-label', 'placeholder'].forEach((name) => {
+          const value = el.getAttribute(name);
+          if (value && cjk.test(value)) badAttrs.push(name + '=' + value);
+        });
+      });
+      const pick = (selector) => {
+        const el = document.querySelector(selector);
+        return el ? String(el.textContent || '').trim() : '';
+      };
+      return {
+        locale: (window.plannudge && window.plannudge.i18n && window.plannudge.i18n.locale) || '?',
+        htmlLang: document.documentElement.lang,
+        docTitle: document.title,
+        textCount: texts.length,
+        badTexts: badTexts.slice(0, 6),
+        badTextCount: badTexts.length,
+        badAttrs: badAttrs.slice(0, 6),
+        quickAdd: pick('#btnQuickAdd'),
+        activeTab: pick('#viewTabs [data-view="active"]'),
+        doneTab: pick('#viewTabs [data-view="done"]'),
+        cardCount: document.querySelectorAll('#list .card[data-id]').length,
+        firstWhen: pick('#list .card .when'),
+        urgentCaption: pick('#list .card[data-id="smoke-c"] .cd-caption'),
+        overdueRibbon: pick('#list .card.sev-overdue .overdue-ribbon')
+      };
+    })()`);
+
+    if (snapshot.locale !== 'en') errors.push('renderer locale is not en: ' + snapshot.locale);
+    if (snapshot.htmlLang !== 'en') errors.push('<html lang> is not en: ' + snapshot.htmlLang);
+    if (snapshot.badTextCount) {
+      errors.push('Chinese text visible (' + snapshot.badTextCount + '): ' + snapshot.badTexts.join(' | '));
+    }
+    if (snapshot.badAttrs.length) errors.push('Chinese attribute text: ' + snapshot.badAttrs.join(' | '));
+    if (snapshot.quickAdd.indexOf('New plan') === -1) errors.push('quick-add button is not English: ' + snapshot.quickAdd);
+    if (snapshot.activeTab.indexOf('Active') === -1) errors.push('active tab is not English: ' + snapshot.activeTab);
+    if (snapshot.doneTab.indexOf('Done') === -1) errors.push('done tab is not English: ' + snapshot.doneTab);
+    if (snapshot.cardCount !== 5) errors.push('expected 5 active cards, got ' + snapshot.cardCount);
+    if (!/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4} · \d{2}:\d{2}$/.test(snapshot.firstWhen)) {
+      errors.push('card due date is not in the English format: ' + snapshot.firstWhen);
+    }
+    if (!snapshot.urgentCaption) errors.push('card countdown caption is empty');
+    if (snapshot.overdueRibbon !== 'Not done') errors.push('overdue sash is not English: ' + snapshot.overdueRibbon);
+    if (!win.isVisible()) errors.push('panel is not visible');
+    if (!win.isAlwaysOnTop()) errors.push('panel is not always on top');
+
+    // 设置弹窗：三个开关都应是英文
+    await win.webContents.executeJavaScript(
+      `(() => { document.querySelector('[data-action="settings"]').click(); return true; })()`
+    );
+    await wait(400);
+    const settings = await win.webContents.executeJavaScript(`(() => {
+      const titles = Array.from(document.querySelectorAll('#settingsOverlay .switch-line strong')).map((el) => el.textContent.trim());
+      return {
+        titles,
+        version: (document.querySelector('.version-line') || {}).textContent || ''
+      };
+    })()`);
+    if (settings.titles.length !== 3) errors.push('settings should expose 3 switches, got ' + settings.titles.length);
+    if (settings.titles.join('|').indexOf('Launch at login') === -1) {
+      errors.push('settings labels are not English: ' + settings.titles.join(' | '));
+    }
+    await win.webContents.executeJavaScript(
+      `(() => { document.querySelector('#settingsOverlay [data-close]').click(); return true; })()`
+    );
+    await wait(300);
+
+    if (errors.length) {
+      console.error('[smoke:en] FAIL\n - ' + errors.join('\n - '));
+      setTimeout(() => app.exit(1), 200);
+      return;
+    }
+    console.log('[smoke:en] PASS：英文界面无中文残留（文本 ' + snapshot.textCount + ' 条、属性 0 条）、设置与标签均为英文、卡片日期为英文格式。');
+    setTimeout(() => app.exit(0), 200);
+  } catch (error) {
+    console.error('[smoke:en] ERROR', error);
+    setTimeout(() => app.exit(1), 200);
+  }
+}
+
 async function runSmokeTests() {
+  if (i18n.getLocale() === 'en') {
+    await runEnglishSmokeTests();
+    return;
+  }
   const errors = [];
   try {
     if (!win) throw new Error('窗口未创建');
