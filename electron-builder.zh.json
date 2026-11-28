@@ -1,0 +1,46 @@
+{
+  "appId": "com.plannudge.app",
+  "productName": "计划提醒",
+  "copyright": "Copyright © 2026 PlanNudge",
+  "directories": {
+    "output": "dist",
+    "buildResources": "build"
+  },
+  "files": [
+    "src/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    { "from": "assets", "to": "assets" },
+    { "from": "LICENSE", "to": "legal/LICENSE" },
+    { "from": "THIRD-PARTY-NOTICES.md", "to": "legal/THIRD-PARTY-NOTICES.md" },
+    { "from": "TRADEMARK.md", "to": "legal/TRADEMARK.md" },
+    { "from": "docs/PRIVACY.md", "to": "legal/PRIVACY.md" },
+    { "from": "docs/PRIVACY.zh-CN.md", "to": "legal/PRIVACY.zh-CN.md" },
+    { "from": "docs/EULA.md", "to": "legal/EULA.md" },
+    { "from": "docs/EULA.zh-CN.md", "to": "legal/EULA.zh-CN.md" }
+  ],
+  "extraMetadata": {
+    "planNudgeLocale": "zh",
+    "productName": "计划提醒",
+    "description": "贴在桌面边缘的计划提醒小组件：不联网、无账号、无统计。"
+  },
+  "asar": true,
+  "win": {
+    "icon": "build/icon.ico",
+    "target": [
+      { "target": "nsis", "arch": ["x64"] }
+    ],
+    "artifactName": "PlanNudge-${version}-zh-CN-Setup.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "计划提醒",
+    "deleteAppDataOnUninstall": false,
+    "license": "build/license-zh.rtf"
+  }
+}

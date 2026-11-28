@@ -1,0 +1,22 @@
+# Line endings are intentionally NOT normalised repo-wide: this is a Windows-only app and the
+# PowerShell helper scripts expect CRLF. Keep new Markdown/source files as LF where possible.
+#
+# Keep Windows helper scripts CRLF in the working tree.
+*.ps1   text eol=crlf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# Binary
+*.png     binary
+*.ico     binary
+*.exe     binary
+*.dll     binary
+*.node    binary
+
+# Generated installer licence pages: build/make-license-rtf.js always writes LF, keep it that way
+# so a rebuild never shows up as a whitespace-only diff.
+*.rtf     text eol=lf
+
+# Do not show generated / vendored trees in diffs or language stats
+dist/**       linguist-vendored
+package-lock.json  linguist-generated

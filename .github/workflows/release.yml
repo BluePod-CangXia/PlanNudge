@@ -1,0 +1,87 @@
+name: Release
+
+# Build the Windows installer on a tag like v1.0.0 and attach it (plus its SHA-256) to a
+# GitHub Release. Run this only after `npm run smoke` passes locally.
+#
+#   git tag -a v1.0.0 -m "PlanNudge 1.0.0"
+#   git push origin v1.0.0
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      locale:
+        description: "Default UI language of this build (en or zh)"
+        required: true
+        default: "en"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build NSIS installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check
+        run: |
+          node --check src/main.js
+          node --check src/renderer/renderer.js
+          node --check src/store.js
+
+      - name: Build installer (English build)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm run dist:en
+          Get-ChildItem dist -Filter *.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Out-File -FilePath "dist/$($_.Name).sha256" -Encoding ascii
+            Write-Host "$($_.Name)  sha256=$hash"
+          }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: |
+            dist/*.exe
+            dist/*.sha256
+
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.sha256
+          generate_release_notes: true
+          body: |
+            ## PlanNudge ${{ github.ref_name }}
+
+            Download `PlanNudge-*-Setup.exe` below.
+
+            **Verify your download** before running it (the build is unsigned, so SmartScreen
+            will warn — see `docs/INSTALL-AND-SAFETY.md`):
+
+            ```powershell
+            Get-FileHash .\PlanNudge-*-Setup.exe -Algorithm SHA256 | Format-List
+            ```
+
+            Compare the output with the matching `.sha256` file attached to this release.
+            ｜ 中文版安装包请在官网软件栏下载：https://plannudge.com

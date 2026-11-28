@@ -1,3 +1,19 @@
+# 计划提醒（PlanNudge）· 中文说明
+
+> **本文是中文版说明。** 英文（GitHub 主推）说明见 [README.md](README.md)。
+>
+> 中文版安装包与软件栏下载地址在官网：<https://plannudge.com>（官网「软件」栏目，免费下载）。
+> 中文版与 GitHub 上的英文版是**同一个程序**，只是打包时固定的界面语言不同：想换语言就下载另一个
+> 安装包覆盖安装（数据目录相同，计划不会丢）。
+>
+> 相关文件：[隐私政策（中文）](docs/PRIVACY.zh-CN.md) ·
+> [最终用户许可协议（中文）](docs/EULA.zh-CN.md) ·
+> [第三方组件声明](THIRD-PARTY-NOTICES.md) · [商标说明](TRADEMARK.md) ·
+> [安装与安全说明（中英对照）](docs/INSTALL-AND-SAFETY.md)
+
+---
+
+
 # 计划提醒（PlanNudge）
 
 贴在桌面右侧的小组件：打开即自动贴住屏幕右侧并常驻显示，按时间排序显示距今天的剩余天数，24 小时内自动切换为秒级倒计时。
@@ -55,6 +71,9 @@ scripts/smoke.js      Electron 端到端冒烟测试（真实窗口 + DOM 断言
 assets/               logo.png（铃铛 logo，图标图源）/ icon.png(256) / tray.png(32) / tray-blink.png(32，闪烁暗帧，整图透明) 运行时图标（一律透明底、只留铃铛，不垫方形底色）
 build/
   make-icons.ps1      用 System.Drawing 把 assets/logo.png 抠底、裁白边、让铃铛铺满画布后合成 png/ico，无第三方依赖
+  make-license-rtf.js 把 license-en.txt / license-zh.txt 转成 RTF（\uNNNN? 转义、纯 ASCII），中文许可页才不会乱码
+  license-en.txt/.rtf 英文安装包许可页：.txt 是可编辑源文件，.rtf 是真正嵌进安装包的那份
+  license-zh.txt/.rtf 中文安装包许可页（同上）
   install-deps.ps1    安装依赖并直达 electron/install.js（绕过 npm 生命周期脚本）
   fetch-electron.ps1  通过国内镜像补齐 Electron 二进制
   run-smoke.ps1       后台运行冒烟测试并写 smoke.log / smoke-done.txt
@@ -67,11 +86,16 @@ build/
 
 ```powershell
 npm install          # 安装依赖
-npm start            # 启动应用
-npm run smoke        # 端到端冒烟测试（退出码 0 为通过）
-npm run icons        # 由 assets/logo.png 重新生成 assets/icon.png、assets/tray.png、assets/tray-blink.png、src/renderer/logo.png、build/icon.ico
-npm run pack         # 只生成免安装目录 dist/win-unpacked
-npm run dist         # 生成 NSIS 安装包
+npm start            # 启动应用（中文 Windows 显示中文界面，其余默认英文）
+npm run smoke        # 中文界面的端到端冒烟测试（退出码 0 为通过）
+npm run smoke:en     # 英文界面的冒烟测试：DOM 里只要还剩一个中文字符就失败
+npm run icons        # 由 assets/logo.png 重新生成图标
+npm run licenses     # 由 build/license-*.txt 重新生成 RTF 许可页
+npm run pack         # 只生成免安装目录 dist/win-unpacked（中文）
+npm run pack:en      # 只生成英文免安装目录
+npm run dist         # 生成中文界面 NSIS 安装包
+npm run dist:en      # 生成英文界面 NSIS 安装包（GitHub 发行版）
+npm run dist:zh      # 生成中文界面 NSIS 安装包（官网下载）
 ```
 
 产物：`dist/PlanNudge-1.0.0-Setup.exe`（安装时可改目录，创建桌面与开始菜单快捷方式，应用显示名为「计划提醒」）。

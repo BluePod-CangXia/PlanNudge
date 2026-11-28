@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest an idea or a change in behaviour
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PlanNudge intentionally stays small. Requests that add a dependency, a network call,
+        an account, or a settings toggle are very likely to be declined — that is the product.
+        Requests that make the existing behaviour clearer or more reliable are very welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the situation, not the solution. "I keep forgetting X because ..." is ideal.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like PlanNudge to do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have considered
+      description: Including "I currently use <other app> for this".
+    validations:
+      required: false
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints check
+      options:
+        - label: This does not require the app to make network requests
+          required: true
+        - label: This does not require a new runtime dependency
+          required: true
+        - label: This works offline and keeps data local
+          required: true

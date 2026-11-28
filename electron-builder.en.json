@@ -1,0 +1,46 @@
+{
+  "appId": "com.plannudge.app",
+  "productName": "PlanNudge",
+  "copyright": "Copyright © 2026 PlanNudge",
+  "directories": {
+    "output": "dist",
+    "buildResources": "build"
+  },
+  "files": [
+    "src/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    { "from": "assets", "to": "assets" },
+    { "from": "LICENSE", "to": "legal/LICENSE" },
+    { "from": "THIRD-PARTY-NOTICES.md", "to": "legal/THIRD-PARTY-NOTICES.md" },
+    { "from": "TRADEMARK.md", "to": "legal/TRADEMARK.md" },
+    { "from": "docs/PRIVACY.md", "to": "legal/PRIVACY.md" },
+    { "from": "docs/PRIVACY.zh-CN.md", "to": "legal/PRIVACY.zh-CN.md" },
+    { "from": "docs/EULA.md", "to": "legal/EULA.md" },
+    { "from": "docs/EULA.zh-CN.md", "to": "legal/EULA.zh-CN.md" }
+  ],
+  "extraMetadata": {
+    "planNudgeLocale": "en",
+    "productName": "PlanNudge",
+    "description": "An offline, always-on-top desktop reminder widget. No account, no network, no telemetry."
+  },
+  "asar": true,
+  "win": {
+    "icon": "build/icon.ico",
+    "target": [
+      { "target": "nsis", "arch": ["x64"] }
+    ],
+    "artifactName": "PlanNudge-${version}-Setup.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "PlanNudge",
+    "deleteAppDataOnUninstall": false,
+    "license": "build/license-en.rtf"
+  }
+}

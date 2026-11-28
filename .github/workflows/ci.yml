@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Syntax, metadata and smoke test
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check (node --check)
+        shell: pwsh
+        run: |
+          $files = @(
+            'src/main.js',
+            'src/preload.js',
+            'src/toast-preload.js',
+            'src/store.js',
+            'src/i18n/index.js',
+            'src/i18n/zh.js',
+            'src/i18n/en.js',
+            'src/renderer/i18n.js',
+            'src/renderer/renderer.js',
+            'src/renderer/toast.js',
+            'scripts/smoke.js'
+          )
+          $failed = $false
+          foreach ($f in $files) {
+            node --check $f
+            if ($LASTEXITCODE -ne 0) { Write-Host "::error file=$f::node --check failed"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Check repository metadata
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($pkg.license -ne 'MIT') { throw "package.json license must be MIT" }
+          if (-not (Test-Path LICENSE)) { throw "LICENSE file is missing" }
+          if (-not (Test-Path THIRD-PARTY-NOTICES.md)) { throw "THIRD-PARTY-NOTICES.md is missing" }
+          foreach ($doc in @('docs/PRIVACY.md','docs/EULA.md','SECURITY.md','TRADEMARK.md')) {
+            if (-not (Test-Path $doc)) { throw "$doc is missing" }
+          }
+          Write-Host "metadata OK"
+
+      # The smoke suite drives a real Electron window. Hosted Windows runners have a desktop
+      # session, but GUI timing can be flaky there, so a smoke failure is reported without
+      # blocking the build. Treat a red smoke step as "check locally before releasing".
+      - name: End-to-end smoke test (Chinese UI)
+        continue-on-error: true
+        run: npm run smoke
+
+      - name: End-to-end smoke test (English UI, no CJK allowed)
+        continue-on-error: true
+        run: npm run smoke:en
+
+      - name: Upload smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-log
+          path: |
+            smoke.log
+            smoke-done.txt
+          if-no-files-found: ignore

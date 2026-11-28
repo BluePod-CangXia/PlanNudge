@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/plannudge/plannudge/security/advisories/new
+    about: Please report security problems privately, never in a public issue.
+  - name: Question / usage help
+    url: https://github.com/plannudge/plannudge/discussions
+    about: Ask how something works, or share your setup.
+  - name: Downloads (中文版)
+    url: https://plannudge.com
+    about: Chinese installer and the official website.

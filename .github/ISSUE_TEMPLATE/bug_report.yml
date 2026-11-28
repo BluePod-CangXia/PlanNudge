@@ -1,0 +1,76 @@
+name: Bug report
+description: Something in PlanNudge does not work as described
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Before filing, please check:
+        - You are on the **latest release** (older builds are not supported).
+        - You verified the installer hash (see `docs/INSTALL-AND-SAFETY.md`).
+        - Security problems go to the private channel described in `SECURITY.md`, **not** here.
+  - type: input
+    id: version
+    attributes:
+      label: PlanNudge version
+      description: Shown at the bottom of the settings dialog, e.g. `1.0.0`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language
+      options:
+        - English
+        - 中文
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows version
+      description: "Run `winver` or paste the output of `[Environment]::OSVersion.Version`."
+      placeholder: "Windows 11 23H2 (22631.4460)"
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Display setup
+      description: Monitor count, resolution, scaling (e.g. "2 monitors, 2560x1440 @150%, 1920x1080 @100%"). Layout bugs are almost always scaling/DSP related.
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a plan due in 2 hours with a 30-minute lead time
+        2. Drag the panel to the left edge
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+      description: Screenshots or a screen recording help a lot for visual issues.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: |
+        If the app crashed, describe what you were doing. Logs are not collected by the app —
+        you can start it from a terminal with `npm run dev` in a clone to see console output.
+    validations:
+      required: false

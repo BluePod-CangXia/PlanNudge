@@ -2,62 +2,48 @@
   "name": "plannudge",
   "productName": "计划提醒",
   "version": "1.0.0",
-  "description": "贴在桌面边缘的计划提醒小组件：按时间排序显示剩余天数，24 小时内自动切换为倒计时。",
+  "description": "An offline, always-on-top desktop reminder widget: plans sorted by due time, remaining days by default and a live countdown within 24 hours.",
   "main": "src/main.js",
-  "author": "PlanNudge",
+  "author": {
+    "name": "PlanNudge",
+    "url": "https://plannudge.com"
+  },
   "license": "MIT",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plannudge/plannudge.git"
+  },
+  "homepage": "https://plannudge.com",
+  "bugs": {
+    "url": "https://github.com/plannudge/plannudge/issues"
+  },
+  "keywords": [
+    "reminder",
+    "todo",
+    "desktop-widget",
+    "countdown",
+    "electron",
+    "windows",
+    "offline"
+  ],
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
     "smoke": "node scripts/smoke.js",
+    "smoke:en": "node scripts/smoke.js --locale en",
+    "smoke:zh": "node scripts/smoke.js --locale zh",
     "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File build/make-icons.ps1",
-    "pack": "electron-builder --dir",
-    "dist": "electron-builder --win nsis"
+    "licenses": "node build/make-license-rtf.js",
+    "pack": "electron-builder --dir --config electron-builder.zh.json",
+    "pack:en": "electron-builder --dir --config electron-builder.en.json",
+    "pack:zh": "electron-builder --dir --config electron-builder.zh.json",
+    "dist": "npm run licenses && electron-builder --win nsis --config electron-builder.zh.json",
+    "dist:en": "npm run licenses && electron-builder --win nsis --config electron-builder.en.json",
+    "dist:zh": "npm run licenses && electron-builder --win nsis --config electron-builder.zh.json"
   },
   "devDependencies": {
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0"
-  },
-  "build": {
-    "appId": "com.plannudge.app",
-    "productName": "计划提醒",
-    "copyright": "Copyright © 2026 PlanNudge",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "src/**/*",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "assets",
-        "to": "assets"
-      }
-    ],
-    "asar": true,
-    "win": {
-      "icon": "build/icon.ico",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "PlanNudge-${version}-Setup.${ext}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "计划提醒",
-      "deleteAppDataOnUninstall": false
-    }
   }
 }

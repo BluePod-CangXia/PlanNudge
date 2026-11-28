@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Planned
+
+- In-app "Licenses" entry that opens the bundled `LICENSE` and `THIRD-PARTY-NOTICES.md`.
+- Optional in-app language switch (today the interface language is fixed per installer).
+
+## [1.0.0] — 2026-11-28
+
+### Added
+
+- Bilingual interface: every user-visible string lives in `src/i18n/zh.js` / `src/i18n/en.js`;
+  `npm run dist:en` produces the English installer, `npm run dist:zh` the Chinese one.
+  `npm run smoke` covers the Chinese UI, `npm run smoke:en` fails if any CJK character is left
+  in the English DOM.
+- `LICENSE` (MIT), `THIRD-PARTY-NOTICES.md`, `TRADEMARK.md`, `SECURITY.md`, `CONTRIBUTING.md`,
+  `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, plus `docs/PRIVACY`, `docs/EULA` (English and Chinese),
+  `docs/INSTALL-AND-SAFETY`, `docs/ASSETS`, `docs/SETUP-GITHUB`, `docs/SETUP-WEBSITE`.
+- Installer license page generated from `build/license-en.txt` / `build/license-zh.txt` by
+  `npm run licenses` into `build/license-*.rtf` (RTF, not plain text: NSIS draws plain-text
+  licence pages with the ANSI code page, which garbles Chinese); the licence and notices are
+  also shipped into `resources\legal\` of the installed app.
+- GitHub Actions: `ci.yml` (syntax, metadata, smoke) and `release.yml` (tag → installer +
+  SHA-256 attached to the release).
+- Packaging has a single source of truth: `electron-builder.en.json` and
+  `electron-builder.zh.json` (`npm run dist` is an alias for `dist:zh`). `package.json` no
+  longer carries a competing `build` block, so a build can never silently use stale settings.
+- Release decision: installers ship **unsigned** (no code-signing certificate is purchased).
+  Compensating controls: a SHA-256 file next to every release, the SmartScreen explanation in
+  `docs/INSTALL-AND-SAFETY.md`, and the trade-off recorded in `docs/SETUP-WEBSITE.md` §5.
+- Desktop widget that docks to the right edge of the screen, always on top, with a tray icon.
+- Cards sorted by due time, showing a live `HH:MM:SS` countdown within 24 hours and a
+  calendar-day count elsewhere; colour-coded severity (overdue / urgent / soon / month /
+  later / done).
+- Custom date picker (Monday-first calendar) and a separate hour/minute wheel; no native
+  `<input type="date">`.
+- Lead-time reminder written as "amount + unit" (minutes, hours, days, weeks, months, years;
+  `0` = remind at the due time) with a one-click "at due time" chip.
+- Two reminders per plan: one at the lead time, one when the due time passes without the plan
+  being completed ("not done" state), after which it stays silent. Missed reminders within
+  the last 24 hours are replayed on app start, unlock, or resume from sleep.
+- Custom reminder card above the taskbar plus a blinking tray icon; no Electron system
+  notifications, so nothing is left in the Windows notification centre.
+- Repeat rules (daily / weekly / monthly / yearly, with Feb 29 → Feb 28 fallback), complete
+  and restore, two-step delete confirmation, "clear completed" behind a two-step
+  confirmation.
+- Edge auto-hide on the left / right / top screen edges (18 px strip), hover-to-reveal,
+  drag-to-snap, and a reset-position command in the tray menu.
+- Settings: edge auto-hide, chime, launch at login. Everything is stored locally in
+  `%APPDATA%\PlanNudge\data\store.json`; the app makes no network requests.
+- NSIS installer (custom install directory, desktop and start-menu shortcuts).
+- End-to-end smoke suite (`npm run smoke`) that drives a real Electron window and asserts
+  ~200 DOM/behaviour conditions, with optional screenshots via `PLANNUDGE_SMOKE_SHOT`.
