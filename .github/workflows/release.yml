@@ -70,7 +70,8 @@ jobs:
           files: |
             dist/*.exe
             dist/*.sha256
-          generate_release_notes: true
+          # An explicit body is used below. Do not also set `generate_release_notes: true`:
+          # it hands the body to GitHub's generator and can leave the release text empty.
           body: |
             ## PlanNudge ${{ github.ref_name }}
 
