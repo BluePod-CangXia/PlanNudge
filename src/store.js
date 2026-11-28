@@ -17,10 +17,9 @@ function randomId() {
   return crypto.randomUUID();
 }
 
-// 面板始终置顶、不再有“收起为边缘标签”，所以设置里只剩这些可选项
+// 面板始终置顶、也不再提供「贴边吸附」开关（吸附始终开启），设置里只剩这些可选项
 function defaultSettings() {
   return {
-    snapToEdge: true,
     autoHide: true,
     sound: true,
     autoLaunch: false,
@@ -77,7 +76,6 @@ function normalizeSettings(input = {}) {
   const source = input && typeof input === 'object' ? input : {};
   const base = defaultSettings();
   const out = {
-    snapToEdge: 'snapToEdge' in source ? Boolean(source.snapToEdge) : base.snapToEdge,
     autoHide: 'autoHide' in source ? Boolean(source.autoHide) : base.autoHide,
     sound: 'sound' in source ? Boolean(source.sound) : base.sound,
     autoLaunch: 'autoLaunch' in source ? Boolean(source.autoLaunch) : base.autoLaunch,

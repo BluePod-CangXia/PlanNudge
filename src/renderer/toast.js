@@ -20,22 +20,25 @@ function clockText(ms) {
   return `${pad(hours)}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 }
 
-// 执行时间：今天 / 明天 / 具体日期 + 时:分
+// 距执行天数：按「日历日」相减（今天 0 点 → 执行日 0 点），与面板上的数字保持一致
+function calendarDayGap(ts, now = Date.now()) {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  const target = new Date(ts);
+  target.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - start.getTime()) / DAY);
+}
+
+// 执行时间：今天 / 明天 / 具体日期 + 时:分；具体日期一直带年份
 function timeText(ts) {
   const date = new Date(ts);
   const now = new Date();
   const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
   const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const dayGap = Math.floor(
-    (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - midnight) / DAY
-  );
+  const dayGap = calendarDayGap(ts, now.getTime());
   if (dayGap === 0) return `今天 ${time}`;
   if (dayGap === 1) return `明天 ${time}`;
-  if (date.getFullYear() === now.getFullYear()) {
-    return `${date.getMonth() + 1}月${date.getDate()}日 ${weekdays[date.getDay()]} ${time}`;
-  }
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${time}`;
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${weekdays[date.getDay()]} ${time}`;
 }
 
 // 倒计时：24 小时内走秒表，其余按天 / 年；到点后只写一句「已到时间」
@@ -43,7 +46,7 @@ function countdownInfo(dueAt, now) {
   const diff = dueAt - now;
   if (diff <= 0) return { tone: 'overdue', label: '状态', text: '已到时间', clock: false };
   if (diff < DAY) return { tone: 'urgent', label: '距执行', text: clockText(diff), clock: true };
-  const days = Math.ceil(diff / DAY);
+  const days = calendarDayGap(dueAt, now);
   if (days <= 3) return { tone: 'soon', label: '还有', text: `${days} 天`, clock: false };
   if (days < 365) return { tone: 'later', label: '还有', text: `${days} 天`, clock: false };
   return { tone: 'later', label: '还有', text: `${(days / 365).toFixed(1)} 年`, clock: false };

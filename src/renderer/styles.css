@@ -981,6 +981,34 @@ body.is-inset #panel {
   padding-right: 4px;
 }
 
+/* 「按执行时间」小按钮：贴在「提前提醒」标签右端，点一下提前量就填 0，填 0 时实心高亮 */
+.label-chip {
+  flex: none;
+  align-self: center;
+  padding: 1px 7px;
+  border: 1px solid rgba(47, 111, 176, 0.24);
+  border-radius: 999px;
+  background: rgba(47, 111, 176, 0.08);
+  color: var(--accent);
+  font-size: 9.5px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.label-chip:hover {
+  background: rgba(47, 111, 176, 0.16);
+  border-color: rgba(47, 111, 176, 0.36);
+}
+
+.label-chip.is-on {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+}
+
 /* 数字框别显示上下小箭头，避免把 11.5px 的行高撑开 */
 .input-number::-webkit-outer-spin-button,
 .input-number::-webkit-inner-spin-button {
@@ -1468,20 +1496,8 @@ select.input option {
   opacity: 0.4;
 }
 
-.divider {
-  height: 1px;
-  margin: 10px 0;
-  background: var(--hair);
-}
-
-.settings-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 .version-line {
-  margin-top: 6px;
+  margin-top: 10px;
   letter-spacing: 0.2px;
 }
 

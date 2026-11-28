@@ -22,7 +22,6 @@ const state = {
   view: 'active',
   editingId: null,
   editorDue: 0,
-  dataDir: '',
   version: '',
   canAutoLaunch: false,
   loaded: false,
@@ -62,7 +61,6 @@ async function init() {
     state.reminders = Array.isArray(snapshot.reminders) ? snapshot.reminders : [];
     state.settings = snapshot.settings || {};
     state.edge = ['left', 'right', 'top'].includes(snapshot.edge) ? snapshot.edge : 'right';
-    state.dataDir = snapshot.dataDir || '';
     state.version = snapshot.version || '1.0.0';
     state.canAutoLaunch = Boolean(snapshot.canAutoLaunch);
     state.inset = Boolean(snapshot.inset);
@@ -74,7 +72,6 @@ async function init() {
   state.loaded = true;
   document.body.dataset.edge = state.edge;
   document.body.classList.toggle('is-inset', state.inset);
-  $('#dataDir').textContent = state.dataDir || '-';
   $('#appVersion').textContent = state.version;
   syncSettingsForm();
   render();
@@ -309,7 +306,7 @@ function severityOf(reminder, now = Date.now()) {
   if (diff < 0) return { key: 'overdue', text: '未执行' };
   if (diff < DAY) return { key: 'urgent', text: `倒计时 ${clockText(diff)}` };
 
-  const days = Math.ceil(diff / DAY);
+  const days = calendarDayGap(reminder.dueAt, now);
   if (days <= 3) return { key: 'soon', text: `还有 ${days} 天` };
   if (days <= 7) return { key: 'week', text: `还有 ${days} 天` };
   if (days <= 30) return { key: 'month', text: `还有 ${days} 天` };
@@ -325,7 +322,7 @@ function countdownOf(reminder, now = Date.now()) {
   if (diff < 0) return { kind: 'overdue', value: '', unit: '', caption: '' };
   if (diff < DAY) return { kind: 'clock', value: clockText(diff), unit: '', caption: '距执行' };
 
-  const days = Math.ceil(diff / DAY);
+  const days = calendarDayGap(reminder.dueAt, now);
   if (days < 365) return { kind: 'days', value: String(days), unit: '天', caption: '距执行' };
   return { kind: 'days', value: (days / 365).toFixed(1), unit: '年', caption: '距执行' };
 }
@@ -338,12 +335,10 @@ function countdownHtml(info) {
 function cardTemplate(reminder, now) {
   const severity = severityOf(reminder, now);
   const countdown = countdownOf(reminder, now);
+  // 卡片上只标重复规则：提前量不再显示（编辑器里设多少这里都不出现）
   const tags = [];
   if (reminder.repeat !== 'none') {
     tags.push(`<span class="tag repeat">${escapeHtml(repeatLabel(reminder.repeat))}</span>`);
-  }
-  if (reminder.remindBeforeMin > 0) {
-    tags.push(`<span class="tag">提前 ${escapeHtml(remindLabel(reminder.remindBeforeMin))}</span>`);
   }
 
   // 到点未完成专用：名称前的叹号三角 + 右上角黄底黑字斜绑带（默认隐藏，由 .sev-overdue 控制显隐）
@@ -520,7 +515,7 @@ function updateCards(now) {
   });
 }
 
-// 右上角 X：关掉面板、只留状态栏（托盘）图标；点图标 / 快捷键即可重新打开。
+// 右上角 X：关掉面板、只留状态栏（托盘）图标；点图标即可重新打开。
 // 缩进只跟“用户把面板拖到屏幕边缘并松手”有关，所以这里不再碰缩进状态。
 function closeWindow() {
   closePicker();
@@ -538,6 +533,28 @@ function remindMinutesFromEditor() {
   const unit = Number($('#fRemindUnit').value) || 1;
   if (!Number.isFinite(value) || value <= 0) return 0;
   return Math.min(Math.max(Math.round(value) * unit, 0), MAX_REMIND_MIN);
+}
+
+// 「按执行时间」小按钮：数量是 0 时保持实心高亮，改成别的数就自动灭掉
+function syncRemindOnTime() {
+  const button = $('#btnRemindOnTime');
+  if (!button) return;
+  const onTime = remindMinutesFromEditor() === 0;
+  button.classList.toggle('is-on', onTime);
+  button.setAttribute('aria-pressed', onTime ? 'true' : 'false');
+}
+
+// 点一下就把提前量填 0：单位保持不动（0 乘任何单位都是 0），之后想改大只填数字即可
+function bindRemindOnTime() {
+  const button = $('#btnRemindOnTime');
+  if (!button) return;
+  button.addEventListener('click', () => {
+    $('#fRemindValue').value = '0';
+    $('#fRemindValue').dispatchEvent(new Event('input', { bubbles: true }));
+    syncRemindOnTime();
+  });
+  $('#fRemindValue').addEventListener('input', syncRemindOnTime);
+  $('#fRemindUnit').addEventListener('change', syncRemindOnTime);
 }
 
 // 提醒时间变了：这一轮提醒从头算（提前提醒、到点提醒都重新排）
@@ -563,6 +580,7 @@ function openEditor(reminder = null) {
   const remind = remindParts(reminder ? reminder.remindBeforeMin : 30);
   $('#fRemindValue').value = String(remind.value);
   $('#fRemindUnit').value = String(remind.minutes);
+  syncRemindOnTime();
 
   showOverlay('editorOverlay');
   setTimeout(() => {
@@ -697,6 +715,7 @@ function bindEvents() {
   $('#fTitle').addEventListener('input', () => {
     $('#editorError').hidden = true;
   });
+  bindRemindOnTime();
   bindDuePicker();
 
   // 点选择器外部收起面板（点日期 / 时间按钮由自身 toggle 处理）
@@ -939,9 +958,6 @@ function toast(message) {
 }
 
 function bindSettingsEvents() {
-  $('#setSnap').addEventListener('change', (event) => {
-    toggleSetting({ snapToEdge: event.target.checked });
-  });
   $('#setAutoHide').addEventListener('change', (event) => {
     toggleSetting({ autoHide: event.target.checked });
   });
@@ -950,40 +966,6 @@ function bindSettingsEvents() {
   });
   $('#setAutoLaunch').addEventListener('change', (event) => {
     toggleSetting({ autoLaunch: event.target.checked });
-  });
-
-  $('#btnTestNotify').addEventListener('click', async () => {
-    try {
-      const ok = await window.plannudge.testNotification();
-      toast(ok ? '已弹出一次测试提醒' : '当前环境无法弹出提醒框');
-    } catch (error) {
-      toast('测试提醒失败：' + error.message);
-    }
-  });
-
-  $('#btnResetPos').addEventListener('click', async () => {
-    try {
-      const result = await window.plannudge.resetPosition();
-      if (result) {
-        if (result.edge) state.edge = result.edge;
-        state.inset = false;
-        document.body.dataset.edge = state.edge;
-        document.body.classList.remove('is-inset');
-        render();
-      }
-      syncSettingsForm();
-      toast('窗口位置已重置');
-    } catch (error) {
-      toast('重置位置失败：' + error.message);
-    }
-  });
-
-  $('#btnOpenData').addEventListener('click', async () => {
-    try {
-      await window.plannudge.revealData();
-    } catch (error) {
-      toast('打开文件夹失败：' + error.message);
-    }
   });
 }
 
@@ -999,7 +981,6 @@ async function toggleSetting(patch) {
 
 function syncSettingsForm() {
   const settings = state.settings || {};
-  $('#setSnap').checked = settings.snapToEdge !== false;
   $('#setAutoHide').checked = settings.autoHide !== false;
   $('#setSound').checked = settings.sound !== false;
   $('#setAutoLaunch').checked = Boolean(settings.autoLaunch);
@@ -1017,14 +998,21 @@ function clockText(ms) {
   return `${pad(hours)}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 }
 
+// 距执行天数：按「日历日」相减（今天 0 点 → 执行日 0 点），每天 0 点整跳一格。
+// 28 号到点写「30 天」、29 号到点写「31 天」，不会因为两条的钟点相近被凑成同一个数。
+function calendarDayGap(ts, now = Date.now()) {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  const target = new Date(ts);
+  target.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - start.getTime()) / DAY);
+}
+
+// 卡片 / 提醒框里的执行时间：一直带年份（2026年12月5日 周六 17:00），不用猜是哪一年
 function formatDate(ts) {
   const date = new Date(ts);
-  const now = new Date();
   const weekday = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()];
   const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  if (date.getFullYear() === now.getFullYear()) {
-    return `${date.getMonth() + 1}月${date.getDate()}日 ${weekday} ${time}`;
-  }
   return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${weekday} ${time}`;
 }
 
@@ -1036,7 +1024,7 @@ function repeatLabel(repeat) {
   return '不重复';
 }
 
-// 把分钟数拆成「数量 + 单位」：能整除大单位就用大单位，卡片上也读作「提前 1 年」
+// 把分钟数拆成「数量 + 单位」：能整除大单位就用大单位，编辑器里回填时用
 function remindParts(totalMinutes) {
   const value = Math.max(0, Math.round(Number(totalMinutes) || 0));
   for (const unit of REMIND_UNITS) {
@@ -1045,13 +1033,6 @@ function remindParts(totalMinutes) {
     }
   }
   return { value, unit: '分钟', minutes: 1 };
-}
-
-function remindLabel(minutes) {
-  const value = Number(minutes) || 0;
-  if (value <= 0) return '准时';
-  const parts = remindParts(value);
-  return `${parts.value} ${parts.unit}`;
 }
 
 function truncate(text, length) {
@@ -1118,7 +1099,7 @@ function dueRelativeText(ts) {
     const minutes = Math.round((diff % HOUR) / 60000);
     return minutes ? `还有 ${hours} 小时 ${minutes} 分` : `还有 ${hours} 小时`;
   }
-  return `还有 ${Math.round(diff / DAY)} 天`;
+  return `还有 ${calendarDayGap(ts)} 天`;
 }
 
 function sameDay(a, b) {

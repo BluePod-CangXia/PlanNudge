@@ -142,7 +142,17 @@
           <div class="field-row">
             <!-- 提前提醒用「数量 + 单位」自由填写：从分钟一直到年，任何时间段都能覆盖 -->
             <div class="field remind-field">
-              <span class="field-label">提前提醒</span>
+              <!-- 标签后面的小按钮：点一下把提前量填 0（按执行时间提醒），填 0 时按钮高亮 -->
+              <span class="field-label">
+                提前提醒
+                <button
+                  type="button"
+                  id="btnRemindOnTime"
+                  class="label-chip"
+                  aria-pressed="false"
+                  title="按执行时间提醒：提前量自动填 0，到点才响"
+                >按执行时间</button>
+              </span>
               <div class="input-pair">
                 <input
                   id="fRemindValue"
@@ -195,33 +205,19 @@
         </div>
         <div class="modal-body">
           <label class="switch-line">
-            <span><strong>贴边吸附</strong><small>拖到屏幕边缘附近自动贴合</small></span>
-            <input id="setSnap" type="checkbox" /><i></i>
-          </label>
-          <label class="switch-line">
-            <span><strong>贴边自动缩进</strong><small>拖到屏幕左 / 右 / 上边缘松手后只留一条窄边</small></span>
+            <span><strong>贴边自动缩进</strong><small>拖到屏幕边缘松手后收成一条窄边，鼠标移回即展开</small></span>
             <input id="setAutoHide" type="checkbox" /><i></i>
           </label>
           <label class="switch-line">
-            <span><strong>提示音</strong><small>到点播放一声轻柔的双音提示，不占用系统提示音</small></span>
+            <span><strong>提示音</strong><small>到点轻响一声，不占用系统提示音</small></span>
             <input id="setSound" type="checkbox" /><i></i>
           </label>
           <label class="switch-line">
             <span><strong>开机自动启动</strong><small>登录 Windows 后自动运行</small></span>
             <input id="setAutoLaunch" type="checkbox" /><i></i>
           </label>
-          <p id="autoLaunchNote" class="form-hint" hidden>开机自启需在打包安装后生效。</p>
-          <p class="form-hint">面板始终置顶。点右上角 X 会关掉面板、只留状态栏（托盘）图标，点图标或按 Ctrl+Alt+R 就能重新打开；只有把面板拖到屏幕左 / 右 / 上边缘松手才会缩进成窄条，鼠标移回窄条即展开。从窄条展开后只要没拖动面板，鼠标移开还会自动缩回。</p>
-          <p class="form-hint">到点提醒：面板关着时状态栏图标闪烁，并在任务栏图标正上方弹出小卡片（标题、执行时间、倒计时）——点卡片打开面板，点卡片上的 X 关掉提示并停止闪烁。面板缩进时窄条先闪烁，再弹出提醒框。</p>
-          <p class="form-hint">提醒只按每个计划自己的提前时刻和执行时间各响一次：到了执行时间还没标记完成，计划会变成「未执行」并再提醒一次；编辑、标记完成不会弹提醒。</p>
-          <div class="divider"></div>
-          <div class="settings-actions">
-            <button type="button" id="btnTestNotify" class="ghost-btn">测试提醒</button>
-            <button type="button" id="btnResetPos" class="ghost-btn">重置位置</button>
-            <button type="button" id="btnOpenData" class="ghost-btn">打开数据文件夹</button>
-          </div>
-          <p class="form-hint">快捷键 Ctrl+Alt+R 显示 / 隐藏面板；计划数据只保存在本机：<span id="dataDir">-</span></p>
-          <p class="form-hint version-line">计划提醒 PlanNudge <span id="appVersion">1.0.0</span></p>
+          <p id="autoLaunchNote" class="form-hint" hidden>安装版才支持开机自启</p>
+          <p class="form-hint version-line">PlanNudge <span id="appVersion">1.0.0</span></p>
         </div>
       </div>
     </div>

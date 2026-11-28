@@ -9,7 +9,6 @@ const {
   nativeImage,
   screen,
   shell,
-  globalShortcut,
   powerMonitor
 } = require('electron');
 const path = require('node:path');
@@ -99,6 +98,15 @@ function repeatLabel(repeat) {
   return '';
 }
 
+// 距执行天数：按「日历日」相减，和面板 / 提醒卡上的数字保持一致
+function calendarDayGap(ts, now = Date.now()) {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  const target = new Date(ts);
+  target.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - start.getTime()) / DAY);
+}
+
 function relativeText(dueAt) {
   const diff = dueAt - Date.now();
   if (diff < 0) return '时间已到';
@@ -107,7 +115,7 @@ function relativeText(dueAt) {
     const total = Math.floor(diff / 1000);
     return `倒计时${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
   }
-  return `还有 ${Math.ceil(diff / DAY)} 天`;
+  return `还有 ${calendarDayGap(dueAt)} 天`;
 }
 
 function truncate(text, length) {
@@ -232,15 +240,14 @@ function dockBounds(bounds, targetEdge) {
 function snapBounds(bounds) {
   const { workArea } = displayFor(bounds);
   let { x, y } = bounds;
-  if (store.settings.snapToEdge) {
-    if (Math.abs(x - workArea.x) <= SNAP_DISTANCE) x = workArea.x;
-    else if (Math.abs(workArea.x + workArea.width - (x + bounds.width)) <= SNAP_DISTANCE) {
-      x = workArea.x + workArea.width - bounds.width;
-    }
-    if (Math.abs(y - workArea.y) <= SNAP_DISTANCE) y = workArea.y;
-    else if (Math.abs(workArea.y + workArea.height - (y + bounds.height)) <= SNAP_DISTANCE) {
-      y = workArea.y + workArea.height - bounds.height;
-    }
+  // 吸附始终开启（设置里已不再提供开关）：贴到边缘附近就对齐，方便判断是否要缩进
+  if (Math.abs(x - workArea.x) <= SNAP_DISTANCE) x = workArea.x;
+  else if (Math.abs(workArea.x + workArea.width - (x + bounds.width)) <= SNAP_DISTANCE) {
+    x = workArea.x + workArea.width - bounds.width;
+  }
+  if (Math.abs(y - workArea.y) <= SNAP_DISTANCE) y = workArea.y;
+  else if (Math.abs(workArea.y + workArea.height - (y + bounds.height)) <= SNAP_DISTANCE) {
+    y = workArea.y + workArea.height - bounds.height;
   }
   x = clamp(x, workArea.x, workArea.x + workArea.width - bounds.width);
   y = clamp(y, workArea.y, workArea.y + workArea.height - bounds.height);
@@ -612,7 +619,6 @@ function seedSmokeData() {
   const seed = {
     version: 1,
     settings: {
-      snapToEdge: true,
       autoHide: true,
       sound: false,
       autoLaunch: false
@@ -772,7 +778,7 @@ function revealWindow(options = {}) {
       win.webContents.send('flash-reminder', { id });
       return;
     }
-    // 面板曾经隐藏着到点、用户从托盘图标 / 快捷键点开：提醒框一起补上
+    // 面板曾经隐藏着到点、用户从托盘图标点开：提醒框一起补上
     announceReminder(alertState.id);
     refreshAlert();
     sendChime();
@@ -1005,9 +1011,8 @@ function stopTrayBlink() {
   if (tray && !tray.isDestroyed() && trayNormalImage) tray.setImage(trayNormalImage);
 }
 
-async function startAlert(reminder, options = {}) {
+async function startAlert(reminder) {
   if (!reminder) return null;
-  const preview = Boolean(options.preview);
   alertState = {
     id: reminder.id,
     title: reminder.title,
@@ -1015,7 +1020,7 @@ async function startAlert(reminder, options = {}) {
     note: reminder.note || '',
     repeat: repeatLabel(reminder.repeat)
   };
-  if (!preview) startTrayBlink();
+  startTrayBlink();
 
   if (!win || win.isDestroyed() || !win.isVisible()) {
     // 面板关闭时：状态栏图标闪烁 + 在任务栏图标正上方弹一张小提醒卡
@@ -1305,19 +1310,6 @@ function resetPosition() {
   return { inset: insetting, edge };
 }
 
-function registerShortcuts() {
-  try {
-    const registered = globalShortcut.register('CommandOrControl+Alt+R', () => {
-      if (!win) return;
-      if (!win.isVisible()) revealWindow();
-      else hideWindow();
-    });
-    if (!registered) console.warn('[shortcut] Ctrl+Alt+R 注册失败，可能已被占用');
-  } catch (error) {
-    console.warn('[shortcut]', error.message);
-  }
-}
-
 function registerIpc() {
   ipcMain.handle('app:get-state', () => ({
     reminders: store.reminders,
@@ -1325,7 +1317,6 @@ function registerIpc() {
     inset: insetting,
     edge,
     alert: alertState,
-    dataDir: path.dirname(dataFile()),
     version: app.getVersion(),
     canAutoLaunch: app.isPackaged,
     isSmoke: IS_SMOKE
@@ -1370,27 +1361,6 @@ function registerIpc() {
 
   ipcMain.on('window:hide', () => hideWindow());
 
-  ipcMain.handle('window:reset-position', () => resetPosition());
-
-  ipcMain.handle('data:reveal', () => {
-    openDataFolder();
-    return true;
-  });
-
-  // 设置里的「测试提醒」：走和真实到点完全一样的提醒框 + 提示音（不闪状态栏、不改数据）
-  ipcMain.handle('notify:test', () => {
-    const next = nextReminder();
-    const sample = next || {
-      id: 'preview-reminder',
-      title: '示例计划：给客户回电话',
-      note: '到点时会像这样弹出提醒框，并让对应的计划条闪烁。',
-      dueAt: Date.now() + 60000,
-      repeat: 'none'
-    };
-    startAlert(sample, { preview: true }).catch(() => undefined);
-    return true;
-  });
-
   ipcMain.on('app:quit', () => {
     quitting = true;
     app.quit();
@@ -1408,7 +1378,6 @@ async function init() {
   createWindow();
   createTray();
   applySettings();
-  registerShortcuts();
   startPointerWatch();
   // 启动时才补发关机期间错过的提醒；之后保存 / 编辑都不会立刻弹提醒
   scheduleNotifications({ catchUp: true });
@@ -1442,7 +1411,6 @@ app.on('before-quit', () => {
 });
 
 app.on('will-quit', () => {
-  globalShortcut.unregisterAll();
   if (trayTimer) clearInterval(trayTimer);
   if (pointerTimer) clearInterval(pointerTimer);
   if (moveTimer) clearTimeout(moveTimer);
@@ -1651,6 +1619,32 @@ async function runSmokeTests() {
     if (!initial.warnFlags[0]) errors.push('到点未完成的计划名前面没有叹号三角图标');
     if (initial.warnFlags.slice(1).some(Boolean)) errors.push('未到点的计划不应显示叹号三角图标');
     if (initial.stars > 0) errors.push('计划名称前面不应再显示五角星：' + initial.stars);
+
+    // 「距执行」按日历日相减：28 号 = 30 天后、29 号 = 31 天后；当天 0 天、跨 0 点 1 天
+    const dayMath = await win.webContents.executeJavaScript(`(() => {
+      const now = new Date(2026, 10, 28, 15, 40).getTime();
+      const at = (month, day, hour, minute) => new Date(2026, month - 1, day, hour, minute).getTime();
+      const card28 = countdownOf({ dueAt: at(12, 28, 18, 30), done: false }, now);
+      const card29 = countdownOf({ dueAt: at(12, 29, 6, 0), done: false }, now);
+      return {
+        days28: card28.value,
+        unit28: card28.unit,
+        days29: card29.value,
+        gapSameDay: calendarDayGap(at(11, 28, 23, 50), now),
+        gapNextDay: calendarDayGap(at(11, 29, 0, 10), now),
+        sev28: severityOf({ dueAt: at(12, 28, 18, 30), done: false }, now).key,
+        sev29: severityOf({ dueAt: at(12, 29, 6, 0), done: false }, now).key
+      };
+    })()`);
+    if (dayMath.days28 !== '30' || dayMath.unit28 !== '天') {
+      errors.push('12月28日到点应显示「30 天」：' + dayMath.days28 + dayMath.unit28);
+    }
+    if (dayMath.days29 !== '31') errors.push('12月29日到点应显示「31 天」：' + dayMath.days29);
+    if (dayMath.gapSameDay !== 0) errors.push('当天到点应算作 0 天：' + dayMath.gapSameDay);
+    if (dayMath.gapNextDay !== 1) errors.push('跨过 0 点应算作 1 天：' + dayMath.gapNextDay);
+    if (dayMath.sev28 !== 'month' || dayMath.sev29 !== 'later') {
+      errors.push('按日历日分级不对：' + dayMath.sev28 + ' / ' + dayMath.sev29);
+    }
 
     const ribbon = initial.ribbons[0];
     if (!ribbon || !ribbon.visible) errors.push('到点未完成的计划没有右上角黄底斜绑带');
@@ -1973,16 +1967,35 @@ async function runSmokeTests() {
         })()
       };
 
-      // 提前提醒改成「数量 + 单位」，还有「每年」
-      const remindForm = {
-        hasValue: Boolean(document.querySelector('#fRemindValue')),
-        legacySelect: Boolean(document.querySelector('#fRemind')),
-        units: Array.from(document.querySelectorAll('#fRemindUnit option')).map((option) => option.value + ':' + option.textContent.trim()),
-        repeats: Array.from(document.querySelectorAll('#fRepeat option')).map((option) => option.value)
-      };
+      // 提前提醒改成「数量 + 单位」，还有「每年」；标签后面挂着「按执行时间」小按钮
       document.querySelector('#fRemindValue').value = '2';
       document.querySelector('#fRemindUnit').value = '10080';
       document.querySelector('#fRepeat').value = 'yearly';
+
+      const onTimeButton = document.querySelector('#btnRemindOnTime');
+      if (onTimeButton) onTimeButton.click();
+      const onTimeChip = {
+        exists: Boolean(onTimeButton),
+        insideLabel: Boolean(document.querySelector('.remind-field .field-label #btnRemindOnTime')),
+        text: onTimeButton ? onTimeButton.textContent.trim() : '',
+        value: document.querySelector('#fRemindValue').value,
+        selectedUnit: document.querySelector('#fRemindUnit').value,
+        pressed: onTimeButton ? onTimeButton.getAttribute('aria-pressed') : '',
+        on: onTimeButton ? onTimeButton.classList.contains('is-on') : false
+      };
+
+      const remindForm = {
+        hasValue: Boolean(document.querySelector('#fRemindValue')),
+        legacySelect: Boolean(document.querySelector('#fRemind')),
+        onTime: onTimeChip,
+        units: Array.from(document.querySelectorAll('#fRemindUnit option')).map((option) => option.value + ':' + option.textContent.trim()),
+        repeats: Array.from(document.querySelectorAll('#fRepeat option')).map((option) => option.value)
+      };
+
+      // 复原成「提前 2 周」再保存，顺便验证改掉 0 之后高亮会自动取消
+      document.querySelector('#fRemindValue').value = '2';
+      document.querySelector('#fRemindValue').dispatchEvent(new Event('input', { bubbles: true }));
+      onTimeChip.resetPressed = onTimeButton ? onTimeButton.getAttribute('aria-pressed') : '';
 
       dateTrigger.click();
       await new Promise((resolve) => setTimeout(resolve, 150));
@@ -2100,6 +2113,7 @@ async function runSmokeTests() {
         reminderForm: remindForm,
         savedId: newCard ? newCard.dataset.id : '',
         savedTags: newCard ? Array.from(newCard.querySelectorAll('.tag')).map((el) => el.textContent.trim()) : [],
+        savedWhen: newCard ? newCard.querySelector('.when').textContent.trim() : '',
         editorForm,
         dateOpen,
         timeOpen,
@@ -2129,6 +2143,27 @@ async function runSmokeTests() {
     }
     if (!(reminderForm.repeats || []).includes('yearly')) errors.push('「重复」里没有「每年」');
 
+    // 「按执行时间」小按钮：点一下把提前量填 0、按钮变成实心高亮；改成别的数自动取消高亮
+    const onTimeChip = reminderForm.onTime || {};
+    if (!onTimeChip.exists || !onTimeChip.insideLabel) {
+      errors.push('「提前提醒」标签后面没有「按执行时间」小按钮');
+    }
+    if (onTimeChip.text !== '按执行时间') {
+      errors.push('「按执行时间」按钮文案不对：' + onTimeChip.text);
+    }
+    if (onTimeChip.value !== '0' || onTimeChip.pressed !== 'true' || !onTimeChip.on) {
+      errors.push(
+        '点「按执行时间」没有把提前量填 0 并高亮：' +
+          JSON.stringify({ value: onTimeChip.value, pressed: onTimeChip.pressed, on: onTimeChip.on })
+      );
+    }
+    if (onTimeChip.selectedUnit !== '10080') {
+      errors.push('点「按执行时间」不该改动单位：' + onTimeChip.selectedUnit);
+    }
+    if (onTimeChip.resetPressed !== 'false') {
+      errors.push('改掉 0 之后「按执行时间」按钮应取消高亮：' + onTimeChip.resetPressed);
+    }
+
     const savedNew = store.reminders.find((item) => item.id === afterAdd.savedId) || {};
     if (savedNew.remindBeforeMin !== 20160) {
       errors.push('提前 2 周没有换算成 20160 分钟：' + savedNew.remindBeforeMin);
@@ -2143,10 +2178,17 @@ async function runSmokeTests() {
       errors.push('「重复提醒 / 最多提醒」的字段还没有从数据里去掉：' + Object.keys(savedNew).join(','));
     }
     const savedTags = afterAdd.savedTags || [];
-    if (!savedTags.includes('提前 2 周')) errors.push('卡片上没有「提前 2 周」标签：' + savedTags.join(' / '));
+    // 卡片上不再显示提前提醒（提前量只留在编辑器与数据里）
+    if (savedTags.some((tag) => tag.startsWith('提前'))) {
+      errors.push('卡片上不该再显示提前提醒：' + savedTags.join(' / '));
+    }
     if (!savedTags.includes('每年')) errors.push('卡片上没有「每年」标签：' + savedTags.join(' / '));
     if (savedTags.some((tag) => /×|每\s*\d+\s*分钟\s*×/.test(tag))) {
       errors.push('卡片上仍有「重复提醒」标签：' + savedTags.join(' / '));
+    }
+    // 卡片上的执行时间必须带年份：2026年12月5日 周六 17:00
+    if (!/^\d{4}年\d{1,2}月\d{1,2}日 周[日一二三四五六] \d{2}:\d{2}$/.test(afterAdd.savedWhen || '')) {
+      errors.push('卡片上的日期没带年份：' + afterAdd.savedWhen);
     }
 
     // 提醒时机：保存 / 编辑 / 标记完成都不会立刻弹提醒；
@@ -2425,7 +2467,7 @@ async function runSmokeTests() {
     if (insetting) errors.push('点右上角 X 后不应进入缩进状态');
     if (trayBlinkTimer) errors.push('没有提醒时点 X 关掉面板不应让状态栏图标闪烁');
 
-    // 状态栏图标 / 快捷键重新打开：面板原位完整出现（没有被留在屏外）
+    // 状态栏图标重新打开：面板原位完整出现（没有被留在屏外）
     revealWindow();
     await wait(480);
     const reopened = await win.webContents.executeJavaScript(`(() => ({
@@ -2663,23 +2705,27 @@ async function runSmokeTests() {
       })()`
     );
 
-    // 设置：始终置顶的开关已移除，面板不会因为任何设置失去置顶
+    // 设置：只剩三个开关（贴边吸附、说明文字、底部三个按钮都已去掉）
     const settingsState = await win.webContents.executeJavaScript(`(async () => {
       document.querySelector('.titlebar-actions [data-action="settings"]').click();
       await new Promise((resolve) => setTimeout(resolve, 120));
       const switches = Array.from(document.querySelectorAll('#settingsOverlay .switch-line strong')).map((el) => el.textContent.trim());
-      const testBtn = document.querySelector('#btnTestNotify');
+      const hints = Array.from(document.querySelectorAll('#settingsOverlay .form-hint')).map((el) => el.textContent.replace(/\\s+/g, ' ').trim());
+      const versionLine = document.querySelector('#settingsOverlay .version-line');
       const result = {
         switches,
-        hasPin: Boolean(document.querySelector('#setPin')),
-        hasStartCollapsed: Boolean(document.querySelector('#setStartCollapsed')),
-        containsPin: switches.some((label) => label.includes('置顶')),
+        hasSnap: Boolean(document.querySelector('#setSnap')),
+        buttonIds: Array.from(document.querySelectorAll('#settingsOverlay button')).map((el) => el.id || 'icon'),
         // 设置保存即时生效，弹窗最底下那条「完成」方块应已去掉
         hasFoot: Boolean(document.querySelector('#settingsOverlay .modal-foot')),
-        testLabel: testBtn ? testBtn.textContent.trim() : '',
+        hintCount: hints.length,
+        hasShortcutHint: hints.some((text) => text.includes('快捷键') || text.includes('Ctrl')),
+        hasDataDirHint: Boolean(document.querySelector('#dataDir')),
+        versionText: versionLine ? versionLine.textContent.replace(/\\s+/g, ' ').trim() : '',
+        versionLabel: versionLine ? versionLine.textContent.includes('计划提醒') : false,
         soundHint: (() => {
           const line = Array.from(document.querySelectorAll('#settingsOverlay .switch-line small')).find((el) =>
-            el.textContent.includes('提示音')
+            el.textContent.includes('不占用系统提示音')
           );
           return line ? line.textContent.trim() : '';
         })()
@@ -2688,11 +2734,22 @@ async function runSmokeTests() {
       await new Promise((resolve) => setTimeout(resolve, 80));
       return result;
     })()`);
-    if (settingsState.hasPin || settingsState.containsPin) errors.push('设置里仍保留「始终置顶」选项');
-    if (settingsState.hasStartCollapsed) errors.push('设置里仍保留「启动时收起」选项');
+    if (settingsState.hasSnap) errors.push('设置里仍保留「贴边吸附」开关');
+    if (settingsState.switches.join('|') !== '贴边自动缩进|提示音|开机自动启动') {
+      errors.push('设置里应只剩「贴边自动缩进 / 提示音 / 开机自动启动」三个开关：' + settingsState.switches.join(','));
+    }
     if (settingsState.hasFoot) errors.push('设置弹窗最底层的「完成」方块还没有去掉');
-    if (settingsState.testLabel !== '测试提醒') errors.push('设置里的按钮应叫「测试提醒」：' + settingsState.testLabel);
-    if (!settingsState.soundHint) errors.push('提示音说明文字没有写明试用自带的柔和提示音');
+    if (settingsState.buttonIds.join('|') !== 'icon') {
+      errors.push('设置里应只留右上角 X，实际还有：' + settingsState.buttonIds.join(','));
+    }
+    if (settingsState.hintCount !== 2) errors.push('设置里的说明文字没有全部去掉，还剩 ' + settingsState.hintCount + ' 段');
+    if (settingsState.hasShortcutHint) errors.push('设置里仍保留快捷键文案');
+    if (settingsState.hasDataDirHint) errors.push('设置里仍保留数据目录文案');
+    if (settingsState.versionLabel) errors.push('设置底部仍写着「计划提醒」');
+    if (!/^PlanNudge \d+\.\d+\.\d+$/.test(settingsState.versionText)) {
+      errors.push('设置底部的版本行应只剩「PlanNudge 版本号」：' + settingsState.versionText);
+    }
+    if (!settingsState.soundHint) errors.push('提示音说明文字没有写明不占用系统提示音');
     if (!win.isAlwaysOnTop()) errors.push('面板应始终保持置顶');
     // 缩进状态下到点：面板应整块弹回原位（不能只露出屏边的一条窄边）
     const announceBase = win.getBounds();
@@ -2964,7 +3021,7 @@ async function runSmokeTests() {
       return;
     }
     console.log(
-      '[smoke] PASS：启动贴右常驻置顶、页头页脚不透明、全局文字颜色不带透明度、页眉「下一项」与页脚「N 项进行中」文案已移除、右上角只剩设置与 X 且点 X 直接关掉面板（不缩进、状态栏图标留着）、关掉后能重新打开、悬停展开后鼠标移开自动缩回（拖过面板就不缩）、拖到屏幕左 / 右 / 上边缘才吸附缩进（上边缘是横向窄条）、设置里已无置顶开关且底部「完成」方块已去掉、排序、红/黄/蓝/绿色块分级、到点卡片用叹号三角 + 右上角斜绑带「未执行」且不显示任何计时（操作条在其上层）、中间无内框、右侧倒计时、字号、编辑里已无必填星号、「标为重要」、重复提醒 / 最多提醒与底部整段提示文案、弹窗遮罩与圆角面板完全重合（没有外层直角矩形）、点日期即完成并收起（无「完成」按钮）、点分钟即录入并收起、新增与持久化、提前提醒用「数量 + 单位」覆盖分/时/天/周/月/年、每年重复、提前时刻响过一次后执行时间仍未完成再提醒一次且之后不再提醒（保存与完成不弹提醒）、休眠唤醒后立即补发睡梦中错过的提醒、长周期计划（几个月 / 一年后到点）不会被定时器上限截成 1ms 无限提醒、窗口滑动动画的坐标始终是 int32 整数（系统校时回拨也不会把主进程弹成 JS 错误框）、计划条平时不再闪烁、重复计划完成后在已完成留记录并可覆盖回进行中、已完成不可编辑且页脚「清空」需二次确认并只影响已完成、缩进与恢复、缩进后隐藏再弹出、到点弹出提醒框 + 窄条与状态栏图标闪烁、点 X 关闭提醒框即停止闪烁并缩回边缘条、面板关闭时到点在任务栏图标正上方弹出只含标题 / 时间 / 倒计时的提醒卡、点提醒卡打开面板（不再重复弹提醒框，只让对应计划闪三下）、点提醒卡上的 X 关闭提示并停止闪烁均正常'
+      '[smoke] PASS：启动贴右常驻置顶、页头页脚不透明、全局文字颜色不带透明度、页眉「下一项」与页脚「N 项进行中」文案已移除、右上角只剩设置与 X 且点 X 直接关掉面板（不缩进、状态栏图标留着）、关掉后能重新打开、悬停展开后鼠标移开自动缩回（拖过面板就不缩）、拖到屏幕左 / 右 / 上边缘才吸附缩进（上边缘是横向窄条）、设置里只剩「贴边自动缩进 / 提示音 / 开机自动启动」三个开关（贴边吸附、说明文字、底部三个按钮与快捷键文案都已去掉）、排序、红/黄/蓝/绿色块分级（「距执行」按日历日算：28 号 30 天、29 号 31 天）、到点卡片用叹号三角 + 右上角斜绑带「未执行」且不显示任何计时（操作条在其上层）、中间无内框、右侧倒计时、字号、编辑里已无必填星号、「标为重要」、重复提醒 / 最多提醒与底部整段提示文案、弹窗遮罩与圆角面板完全重合（没有外层直角矩形）、点日期即完成并收起（无「完成」按钮）、点分钟即录入并收起、新增与持久化、提前提醒用「数量 + 单位」覆盖分/时/天/周/月/年、「按执行时间」小按钮一点把提前量填 0 并实心高亮（改数字后高亮取消、单位不动）、每年重复、卡片上的执行时间带年份（2026年12月5日 周六 17:00）且不再显示提前量、提前时刻响过一次后执行时间仍未完成再提醒一次且之后不再提醒（保存与完成不弹提醒）、休眠唤醒后立即补发睡梦中错过的提醒、长周期计划（几个月 / 一年后到点）不会被定时器上限截成 1ms 无限提醒、窗口滑动动画的坐标始终是 int32 整数（系统校时回拨也不会把主进程弹成 JS 错误框）、计划条平时不再闪烁、重复计划完成后在已完成留记录并可覆盖回进行中、已完成不可编辑且页脚「清空」需二次确认并只影响已完成、缩进与恢复、缩进后隐藏再弹出、到点弹出提醒框 + 窄条与状态栏图标闪烁、点 X 关闭提醒框即停止闪烁并缩回边缘条、面板关闭时到点在任务栏图标正上方弹出只含标题 / 时间 / 倒计时的提醒卡、点提醒卡打开面板（不再重复弹提醒框，只让对应计划闪三下）、点提醒卡上的 X 关闭提示并停止闪烁均正常'
     );
     setTimeout(() => app.exit(0), 200);
   } catch (error) {
