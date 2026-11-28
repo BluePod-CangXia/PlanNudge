@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>计划提醒 · 到点提醒</title>
+    <link rel="stylesheet" href="toast.css" />
+  </head>
+  <body class="tone-later">
+    <!-- 面板关闭时到点弹出的卡片：只放标题、执行时间、倒计时三样东西 -->
+    <div id="toastCard" class="toast-card" role="alert" aria-live="polite" title="点击打开面板">
+      <span class="toast-accent" aria-hidden="true"></span>
+      <div class="toast-head">
+        <span class="toast-chip">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.6a5.4 5.4 0 015.4 5.4c0 4 1.4 5.4 1.4 5.4H5.2s1.4-1.4 1.4-5.4A5.4 5.4 0 0112 3.6z" />
+            <path d="M10.1 18.6a2 2 0 003.8 0" />
+          </svg>
+          到点提醒
+        </span>
+        <button
+          type="button"
+          class="toast-close"
+          id="btnToastClose"
+          title="关闭提示并停止状态栏图标闪烁"
+          aria-label="关闭提示"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+        </button>
+      </div>
+      <h1 id="toastTitle" class="toast-title">计划到点</h1>
+      <p id="toastTime" class="toast-time"></p>
+      <p class="toast-foot">
+        <span id="toastLabel" class="toast-label">距执行</span>
+        <span id="toastCountdown" class="toast-countdown">00:00:00</span>
+      </p>
+    </div>
+
+    <script src="toast.js"></script>
+  </body>
+</html>

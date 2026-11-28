@@ -1,0 +1,63 @@
+{
+  "name": "plannudge",
+  "productName": "计划提醒",
+  "version": "1.0.0",
+  "description": "贴在桌面边缘的计划提醒小组件：按时间排序显示剩余天数，24 小时内自动切换为倒计时。",
+  "main": "src/main.js",
+  "author": "PlanNudge",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "smoke": "node scripts/smoke.js",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File build/make-icons.ps1",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.plannudge.app",
+    "productName": "计划提醒",
+    "copyright": "Copyright © 2026 PlanNudge",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "PlanNudge-${version}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "计划提醒",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

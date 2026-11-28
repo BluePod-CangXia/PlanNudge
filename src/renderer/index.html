@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>计划提醒</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-edge="right">
+    <div id="app">
+      <div id="insetHandle" class="inset-handle sev-done" title="移入展开面板" aria-hidden="true">
+        <span class="inset-bar"></span>
+      </div>
+
+      <section id="panel" aria-label="计划提醒面板">
+        <header id="titlebar" class="titlebar">
+          <div class="brand">
+            <!-- 应用 logo：assets/logo.png 的铃铛，由 npm run icons 等比缩放生成到 src/renderer/logo.png -->
+            <span class="logo" aria-hidden="true">
+              <img src="logo.png" alt="" width="20" height="20" draggable="false" />
+            </span>
+            <div class="brand-text">
+              <h1>计划提醒</h1>
+            </div>
+          </div>
+          <div class="titlebar-actions">
+            <button type="button" class="icon-btn" data-action="settings" title="设置" aria-label="设置">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+                <circle cx="15" cy="7" r="2.2" />
+                <circle cx="8" cy="17" r="2.2" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" data-action="close" title="关闭面板（只留状态栏图标，点图标再打开）" aria-label="关闭面板">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="toolbar">
+          <div class="segmented" id="viewTabs" role="tablist">
+            <button type="button" data-view="active" class="active" role="tab" aria-selected="true">
+              进行中 <span class="pill" id="cntActive">0</span>
+            </button>
+            <button type="button" data-view="done" role="tab" aria-selected="false">
+              已完成 <span class="pill" id="cntDone">0</span>
+            </button>
+          </div>
+        </div>
+
+        <main id="list" class="list" role="list"></main>
+
+        <footer class="footer">
+          <!-- 清空与「新建计划」同一颗胶囊：只在已完成视图里出现，颜色换成清空惯用的警示红 -->
+          <button type="button" id="btnClearDone" class="primary-btn clear-btn" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7.5h14M10 7.5V5.4h4v2.1M6.8 7.5l.9 11.1h8.6l.9-11.1" />
+            </svg>
+            <span id="btnClearDoneLabel">清空</span>
+          </button>
+          <button type="button" id="btnQuickAdd" class="primary-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            新建计划
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <div id="editorOverlay" class="overlay" hidden>
+      <form id="editorForm" class="modal" autocomplete="off" novalidate>
+        <div class="modal-head">
+          <h2 id="editorTitle">新建计划</h2>
+          <button type="button" class="icon-btn" data-close="editorOverlay" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label class="field">
+            <span class="field-label">计划标题</span>
+            <input id="fTitle" class="input" maxlength="80" placeholder="例如：提交周报 / 给客户回电话" />
+          </label>
+          <label class="field">
+            <span class="field-label">提醒日志 / 备注</span>
+            <textarea
+              id="fNote"
+              class="input textarea"
+              rows="3"
+              maxlength="500"
+              placeholder="记录计划内容、注意事项，或留一句给自己的提醒…"
+            ></textarea>
+          </label>
+          <div class="field-row when-row">
+            <div class="field when-date">
+              <span class="field-label">执行日期 <b id="dueRelative"></b></span>
+              <button
+                type="button"
+                id="btnPickDate"
+                class="when-trigger"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="datePicker"
+                title="选择执行日期"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.6" y="5.2" width="16.8" height="15.2" rx="3.4" />
+                  <path d="M8 3.4v3.6M16 3.4v3.6M3.6 9.8h16.8" />
+                  <path class="when-dot" d="M8 13.4h1.6M11.2 13.4h1.6M14.4 13.4h1.6M8 16.6h1.6M11.2 16.6h1.6" />
+                </svg>
+                <span class="when-text" id="dueDateText">选择日期</span>
+                <svg class="when-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+              </button>
+            </div>
+            <div class="field when-time">
+              <span class="field-label">执行时间</span>
+              <button
+                type="button"
+                id="btnPickTime"
+                class="when-trigger"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="timePicker"
+                title="选择执行时间"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.4" />
+                  <path d="M12 7.4V12l3.2 1.9" />
+                </svg>
+                <span class="when-text" id="dueTimeText">--:--</span>
+                <svg class="when-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" /></svg>
+              </button>
+            </div>
+          </div>
+          <!-- 日期与时间各自独立的面板：只有一个会展开，不再挤在同一个盒子里 -->
+          <section id="datePicker" class="due-panel" hidden aria-label="选择执行日期"></section>
+          <section id="timePicker" class="due-panel" hidden aria-label="选择执行时间"></section>
+          <div class="field-row">
+            <!-- 提前提醒用「数量 + 单位」自由填写：从分钟一直到年，任何时间段都能覆盖 -->
+            <div class="field remind-field">
+              <span class="field-label">提前提醒</span>
+              <div class="input-pair">
+                <input
+                  id="fRemindValue"
+                  class="input input-number"
+                  type="number"
+                  min="0"
+                  max="1054080"
+                  step="1"
+                  inputmode="numeric"
+                  value="30"
+                  aria-label="提前提醒数量"
+                />
+                <select id="fRemindUnit" class="input" aria-label="提前提醒单位">
+                  <option value="1">分钟</option>
+                  <option value="60">小时</option>
+                  <option value="1440">天</option>
+                  <option value="10080">周</option>
+                  <option value="43200">个月</option>
+                  <option value="525600">年</option>
+                </select>
+              </div>
+            </div>
+            <label class="field">
+              <span class="field-label">重复</span>
+              <select id="fRepeat" class="input">
+                <option value="none">不重复</option>
+                <option value="daily">每天</option>
+                <option value="weekly">每周</option>
+                <option value="monthly">每月</option>
+                <option value="yearly">每年</option>
+              </select>
+            </label>
+          </div>
+          <p id="editorError" class="form-error" hidden></p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="ghost-btn" data-close="editorOverlay">取消</button>
+          <button type="submit" id="btnSave" class="primary-btn">保存计划</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="settingsOverlay" class="overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-head">
+          <h2 id="settingsTitle">设置</h2>
+          <button type="button" class="icon-btn" data-close="settingsOverlay" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label class="switch-line">
+            <span><strong>贴边吸附</strong><small>拖到屏幕边缘附近自动贴合</small></span>
+            <input id="setSnap" type="checkbox" /><i></i>
+          </label>
+          <label class="switch-line">
+            <span><strong>贴边自动缩进</strong><small>拖到屏幕左 / 右 / 上边缘松手后只留一条窄边</small></span>
+            <input id="setAutoHide" type="checkbox" /><i></i>
+          </label>
+          <label class="switch-line">
+            <span><strong>提示音</strong><small>到点播放一声轻柔的双音提示，不占用系统提示音</small></span>
+            <input id="setSound" type="checkbox" /><i></i>
+          </label>
+          <label class="switch-line">
+            <span><strong>开机自动启动</strong><small>登录 Windows 后自动运行</small></span>
+            <input id="setAutoLaunch" type="checkbox" /><i></i>
+          </label>
+          <p id="autoLaunchNote" class="form-hint" hidden>开机自启需在打包安装后生效。</p>
+          <p class="form-hint">面板始终置顶。点右上角 X 会关掉面板、只留状态栏（托盘）图标，点图标或按 Ctrl+Alt+R 就能重新打开；只有把面板拖到屏幕左 / 右 / 上边缘松手才会缩进成窄条，鼠标移回窄条即展开。从窄条展开后只要没拖动面板，鼠标移开还会自动缩回。</p>
+          <p class="form-hint">到点提醒：面板关着时状态栏图标闪烁，并在任务栏图标正上方弹出小卡片（标题、执行时间、倒计时）——点卡片打开面板，点卡片上的 X 关掉提示并停止闪烁。面板缩进时窄条先闪烁，再弹出提醒框。</p>
+          <p class="form-hint">提醒只按每个计划自己的提前时刻和执行时间各响一次：到了执行时间还没标记完成，计划会变成「未执行」并再提醒一次；编辑、标记完成不会弹提醒。</p>
+          <div class="divider"></div>
+          <div class="settings-actions">
+            <button type="button" id="btnTestNotify" class="ghost-btn">测试提醒</button>
+            <button type="button" id="btnResetPos" class="ghost-btn">重置位置</button>
+            <button type="button" id="btnOpenData" class="ghost-btn">打开数据文件夹</button>
+          </div>
+          <p class="form-hint">快捷键 Ctrl+Alt+R 显示 / 隐藏面板；计划数据只保存在本机：<span id="dataDir">-</span></p>
+          <p class="form-hint version-line">计划提醒 PlanNudge <span id="appVersion">1.0.0</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 到点提醒框：缩进的窄条先闪烁，再整块弹出这一页；点右上角 X 关闭，闪烁同时停止 -->
+    <div id="alertLayer" class="alert-layer" hidden>
+      <div class="alert-box" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle">
+        <div class="alert-head">
+          <span class="alert-chip">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3.6a5.4 5.4 0 015.4 5.4c0 4 1.4 5.4 1.4 5.4H5.2s1.4-1.4 1.4-5.4A5.4 5.4 0 0112 3.6z" />
+              <path d="M10.1 18.6a2 2 0 003.8 0" />
+            </svg>
+            到点提醒
+          </span>
+          <button type="button" class="icon-btn" id="btnCloseAlert" title="关闭提醒并停止闪烁" aria-label="关闭提醒">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+          </button>
+        </div>
+        <h3 id="alertTitle" class="alert-title">计划到点</h3>
+        <p id="alertTime" class="alert-time"></p>
+        <p id="alertNote" class="alert-note" hidden></p>
+        <p id="alertRepeat" class="alert-repeat" hidden></p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
