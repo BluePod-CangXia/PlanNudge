@@ -23,7 +23,6 @@ contextBridge.exposeInMainWorld('plannudge', {
   openSite: (url) => ipcRenderer.send('legal:open-site', url),
   closeAlert: () => ipcRenderer.send('alert:close'),
   hide: () => ipcRenderer.send('window:hide'),
-  quit: () => ipcRenderer.send('app:quit'),
   onInset: (callback) => subscribe('window:inset', callback),
   onReminders: (callback) => subscribe('reminders:changed', callback),
   onFocusReminder: (callback) => subscribe('focus-reminder', callback),

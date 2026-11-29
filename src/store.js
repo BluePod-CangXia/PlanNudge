@@ -145,14 +145,5 @@ class Store {
 module.exports = {
   Store,
   DAY,
-  MAX_REMIND_MIN,
-  REPEATS,
-  clamp,
-  defaultData,
-  defaultSettings,
-  normalizeBounds,
-  normalizeData,
-  normalizeReminder,
-  normalizeSettings,
-  randomId
+  clamp
 };

@@ -5,5 +5,6 @@ release/
 npm-debug.log*
 *-done.txt
 status.txt
+_smoke_shots/
 .DS_Store
 Thumbs.db

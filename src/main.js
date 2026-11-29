@@ -1504,11 +1504,6 @@ function registerIpc() {
   });
 
   ipcMain.on('window:hide', () => hideWindow());
-
-  ipcMain.on('app:quit', () => {
-    quitting = true;
-    app.quit();
-  });
 }
 
 async function init() {
@@ -1664,7 +1659,6 @@ async function runEnglishSmokeTests() {
         legal: Array.from(document.querySelectorAll('#settingsOverlay [data-legal]')).map((el) => el.textContent.trim()),
         aboutLink: ((document.querySelector('#aboutOpen') || {}).textContent || '').trim(),
         aboutLinkHint: ((document.querySelector('#aboutOpen') || {}).getAttribute('title') || '').trim(),
-        chips: document.querySelectorAll('#settingsOverlay .legal-links').length,
         aboutHint: ((document.querySelector('#aboutHint') || {}).textContent || '').trim(),
         aboutSite: ((document.querySelector('#aboutSite') || {}).textContent || '').trim().replace(/\\s+/g, ' ')
       };
@@ -1677,7 +1671,6 @@ async function runEnglishSmokeTests() {
     if (settings.legal.join('|') !== 'About') {
       errors.push('the About link is not English: ' + settings.legal.join(' | '));
     }
-    if (settings.chips !== 0) errors.push('settings still lists individual legal chips: ' + settings.chips);
     // 「关于」分区：左边只有一个 About 超链接（带英文悬停说明），右上角一行只有官网 + 版权
     if (settings.aboutLink !== 'About') errors.push('about link text is not English: ' + settings.aboutLink);
     if (settings.aboutLinkHint.indexOf('privacy policy') === -1) {
@@ -3088,14 +3081,13 @@ async function runSmokeTests() {
         tag: el.tagName,
         title: el.getAttribute('title') || ''
       }));
-      const chips = document.querySelectorAll('#settingsOverlay .legal-links, #settingsOverlay .legal-links a').length;
       const hint = ((document.querySelector('#aboutHint') || {}).textContent || '').trim();
       const site = ((document.querySelector('#aboutSite') || {}).textContent || '').trim().replace(/\\s+/g, ' ');
       const siteHref = ((document.querySelector('#aboutSite') || {}).href || '');
       document.querySelector('#aboutOpen').click();
       await new Promise((resolve) => setTimeout(resolve, 700));
       document.querySelector('#settingsOverlay [data-close="settingsOverlay"]').click();
-      return { links, chips, hint, site, siteHref };
+      return { links, hint, site, siteHref };
     })()`);
     if (legalLinks.links.length !== 1) {
       errors.push('设置里的关于入口应只剩 1 个「关于」超链接，实际 ' + legalLinks.links.length + ' 个');
@@ -3105,7 +3097,6 @@ async function runSmokeTests() {
     if (aboutEntry.text !== '关于') errors.push('「关于」入口的文案不对：' + aboutEntry.text);
     if (aboutEntry.tag !== 'A') errors.push('「关于」应是网址样式的 <a> 超链接，实际是 ' + aboutEntry.tag);
     if (!aboutEntry.title) errors.push('「关于」超链接缺少悬停说明');
-    if (legalLinks.chips !== 0) errors.push('设置里又出现了单独的文档胶囊入口：' + legalLinks.chips + ' 个');
     // 链接下面那行状态说明：只给非技术用户留一句「完全离线」，不再堆说明段落
     if (legalLinks.hint.indexOf('完全离线') === -1 || legalLinks.hint.indexOf('不联网') === -1) {
       errors.push('关于分区缺少「完全离线 / 不联网」说明：' + legalLinks.hint);

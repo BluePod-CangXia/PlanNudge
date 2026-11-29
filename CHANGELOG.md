@@ -35,6 +35,15 @@ All notable changes to this project are documented here. The format follows
   (window title, tabs, section headings, footer note) and the new About tooltip now come from
   `src/i18n/`.
 
+### Removed
+
+- Dead code left over from the 1.1.x redesigns, verified with a repository-wide usage scan:
+  six unused dictionary entries (`app.name`, `editor.pickedToday`, `editor.pickedTomorrow`,
+  `date.daysLeft`, `date.yearsLeft`, `main.defaultPlanTitle`), the never-called `plannudge.quit`
+  bridge and its `app:quit` IPC handler, the nine `store.js` exports nothing consumed, and the two
+  smoke assertions that counted the deleted `.legal-links` chips. No user-visible behaviour
+  changes — `npm run smoke` and `npm run smoke:en` still pass.
+
 ## [1.1.2] — 2026-11-29
 
 ### Changed

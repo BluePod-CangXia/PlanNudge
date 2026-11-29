@@ -6,7 +6,6 @@
 module.exports = {
   // — app frame —
   'app.title': 'PlanNudge',
-  'app.name': 'PlanNudge',
   'inset.expandHint': 'Hover to expand',
   'panel.aria': 'PlanNudge panel',
   'common.close': 'Close',
@@ -67,8 +66,6 @@ module.exports = {
   'editor.save': 'Save plan',
   'editor.errorTitle': 'Please enter a title',
   'editor.errorDue': 'Please pick a valid date and time',
-  'editor.pickedToday': 'today',
-  'editor.pickedTomorrow': 'tomorrow',
   'editor.monthHeader': '{mon} {y}',
   'editor.prevMonth': 'Previous month',
   'editor.nextMonth': 'Next month',
@@ -158,8 +155,6 @@ module.exports = {
   'date.shortYear': '{mon} {d}, \'{yy}',
   'date.today': 'Today {time}',
   'date.tomorrow': 'Tomorrow {time}',
-  'date.daysLeft': '{days} days left',
-  'date.yearsLeft': '{years} years left',
 
   // — status messages —
   'msg.loadFailed': 'Could not read the local data: {error}',
@@ -191,7 +186,6 @@ module.exports = {
   'tray.quit': 'Quit',
 
   'main.invalidData': 'The reminder data has an invalid shape',
-  'main.defaultPlanTitle': 'PlanNudge',
   'relative.due': 'Due now',
   'relative.minutes': '{n} min left',
   'relative.countdown': 'Countdown {c}',

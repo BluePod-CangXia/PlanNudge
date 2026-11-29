@@ -6,7 +6,6 @@
 module.exports = {
   // — app frame —
   'app.title': '计划提醒',
-  'app.name': 'PlanNudge',
   'inset.expandHint': '移入展开面板',
   'panel.aria': '计划提醒面板',
   'common.close': '关闭',
@@ -67,8 +66,6 @@ module.exports = {
   'editor.save': '保存计划',
   'editor.errorTitle': '请填写计划标题',
   'editor.errorDue': '请选择有效的执行日期和时间',
-  'editor.pickedToday': '今天',
-  'editor.pickedTomorrow': '明天',
   'editor.monthHeader': '{y} 年 {m} 月',
   'editor.prevMonth': '上个月',
   'editor.nextMonth': '下个月',
@@ -158,8 +155,6 @@ module.exports = {
   'date.shortYear': '{yy}年{monthDay}',
   'date.today': '今天 {time}',
   'date.tomorrow': '明天 {time}',
-  'date.daysLeft': '还有 {days} 天',
-  'date.yearsLeft': '还有 {years} 年',
 
   // — status messages —
   'msg.loadFailed': '读取本地数据失败：{error}',
@@ -191,7 +186,6 @@ module.exports = {
   'tray.quit': '退出',
 
   'main.invalidData': '提醒数据格式不正确',
-  'main.defaultPlanTitle': '计划提醒',
   'relative.due': '时间已到',
   'relative.minutes': '还有 {n} 分钟',
   'relative.countdown': '倒计时{c}',
