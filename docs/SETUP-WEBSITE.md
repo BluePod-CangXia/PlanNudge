@@ -23,14 +23,14 @@
 - 系统要求：Windows 10 64 位 1809+ / Windows 11
 - 下载按钮：`PlanNudge-<版本>-zh-CN-Setup.exe`（中文界面版本；GitHub 上的英文版是
   `PlanNudge-<版本>-Setup.exe`，两个文件名不同，便于区分）
-- **SHA-256 哈希值**（可直接复制的纯文本），以及校验方法：
-  `Get-FileHash .\PlanNudge-1.1.0-Setup.exe -Algorithm SHA256`
-- 一句「本版本未购买商业代码签名证书，SmartScreen 会提示『未知发布者』，属正常现象」+
-  链接到安装与安全说明
+- **校验值**（可直接复制的纯文本）。面向普通用户的页面别把「SHA-256」当标题写：给一个默认折叠的
+  「文件指纹（可选）」块，正文只说「想确认下载没断，就对照这串指纹」，命令写清楚粘贴到哪：
+  `Get-FileHash "$env:USERPROFILE\Downloads\PlanNudge-1.1.1-Setup.exe"`
+- 一句「第一次安装可能出现『未知发布者』，点『更多信息 → 仍要运行』即可，属正常现象」，
+  再链接到安装与安全说明
 - 三条链接：[隐私政策](/privacy) · [用户协议](/eula) · [更新日志](/changelog)
-- 卸载说明：三个入口都能卸（设置 → 应用 → 卸载；开始菜单 `PlanNudge 计划提醒 → 卸载 计划提醒`；
-  软件里「设置 → 卸载本程序…」或托盘菜单），数据默认保留在 `%APPDATA%\PlanNudge`，应用内卸载可
-  直接勾选删除，其他方式如需彻底清除请手动删除该目录
+- 卸载说明：两个入口（设置 → 应用 → 卸载；开始菜单 `PlanNudge 计划提醒 → 卸载 计划提醒`），
+  应用内已无卸载按钮；数据默认保留在 `%APPDATA%\PlanNudge`，要彻底清除请手动删除该目录
 - 「GitHub 源码 / 英文版」链接：<https://github.com/BluePod-CangXia/PlanNudge>
 
 建议再加一块「为什么免费」：一句话说清没有账号、没有内购、不联网，比任何营销文案都有效。
@@ -51,7 +51,7 @@
 
 | 做法 | 评价 |
 | --- | --- |
-| 直接放网站服务器（`/downloads/PlanNudge-1.1.0-zh-CN-Setup.exe`） | 最简单，注意 Nginx 的 `Content-Type: application/octet-stream` 与 `Content-Disposition: attachment` |
+| 直接放网站服务器（`/downloads/PlanNudge-1.1.1-zh-CN-Setup.exe`） | 最简单，注意 Nginx 的 `Content-Type: application/octet-stream` 与 `Content-Disposition: attachment` |
 | 对象存储 + CDN（OSS/COS/S3） | 适合流量大，记得设防盗链与流量告警，避免被刷爆账单 |
 | 放 GitHub Releases，官网只放按钮 | 省流量，但国内下载体验差；建议**两者都放**，官网为主 |
 
