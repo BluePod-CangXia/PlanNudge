@@ -108,8 +108,8 @@ module.exports = {
   'settings.autoLaunch': 'Launch at login',
   'settings.autoLaunchHint': 'Start automatically after you sign in to Windows',
   'settings.autoLaunchNote': 'Launch at login requires the installed version',
-  'settings.legalTitle': 'Legal',
-  'settings.legalHint': 'Confirmed on the licence page at install time — read the full text again here, offline',
+  'settings.aboutTitle': 'About',
+  'settings.aboutCopyright': '©',
 
   // — legal reader window (in-app copy of resources\legal\*) —
   'legal.windowTitle': 'Legal · PlanNudge',

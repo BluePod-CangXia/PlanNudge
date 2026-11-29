@@ -217,14 +217,18 @@
             <input id="setAutoLaunch" type="checkbox" /><i></i>
           </label>
           <p id="autoLaunchNote" class="form-hint" hidden>安装版才支持开机自启</p>
-          <p class="form-hint version-line">PlanNudge <span id="appVersion">1.1.1</span></p>
+          <p class="form-hint version-line">PlanNudge <span id="appVersion">1.1.2</span></p>
 
-          <!-- 应用内的法律层：安装向导的许可页只出现一次，装完后在这里随时回看
-               全文（离线读安装目录 resources\legal\，链接用 <a> 而不是 <button>，
-               冒烟测试要求设置弹窗里只剩右上角那一个 button） -->
+          <!-- 关于分区：右上角一行是官网 bluepod.com.cn（域名可点，同时就是版权署名），
+               下面五项是随包附带的文档，点一下直接在独立的可缩放窗口里读全文
+               （离线读安装目录 resources\legal\）。这里不放任何说明文字。
+               入口一律用 <a>：冒烟测试要求设置弹窗里只剩右上角那一个 <button>。 -->
           <div class="legal-block">
-            <p id="legalTitle" class="legal-title">法律信息</p>
-            <p id="legalSub" class="legal-sub">安装时已在许可页确认，这里可随时回看全文（随程序离线保存）</p>
+            <div class="about-head">
+              <p id="legalTitle" class="legal-title">关于</p>
+              <a id="aboutSite" class="about-site" href="https://bluepod.com.cn/" rel="noreferrer"
+              ><span id="aboutCopyright">版权所有 ©</span> bluepod.com.cn</a>
+            </div>
             <div class="legal-links">
               <a href="#" role="button" tabindex="0" data-legal="eula">最终用户许可协议</a>
               <a href="#" role="button" tabindex="0" data-legal="privacy">隐私政策</a>

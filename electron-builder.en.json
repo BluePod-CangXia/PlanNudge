@@ -39,7 +39,6 @@
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "menuCategory": "PlanNudge",
     "shortcutName": "PlanNudge",
     "include": "build/installer-en.nsh",
     "deleteAppDataOnUninstall": false,

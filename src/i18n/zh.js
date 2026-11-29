@@ -108,8 +108,8 @@ module.exports = {
   'settings.autoLaunch': '开机自动启动',
   'settings.autoLaunchHint': '登录 Windows 后自动运行',
   'settings.autoLaunchNote': '安装版才支持开机自启',
-  'settings.legalTitle': '法律信息',
-  'settings.legalHint': '安装时已在许可页确认，这里可随时回看全文（随程序离线保存）',
+  'settings.aboutTitle': '关于',
+  'settings.aboutCopyright': '版权所有 ©',
 
   // — legal reader window (in-app copy of resources\legal\*) —
   'legal.windowTitle': '法律信息 —— 计划提醒',

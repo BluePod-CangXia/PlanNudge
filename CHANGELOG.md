@@ -10,6 +10,35 @@ All notable changes to this project are documented here. The format follows
 
 - Optional in-app language switch (today the interface language is fixed per installer).
 
+## [1.1.2] — 2026-11-29
+
+### Changed
+
+- **Settings ends with an *About* row instead of a *Legal* block.** The heading is now
+  *关于 / About*, the descriptive sentence under it is gone, and the five documents (EULA, privacy
+  policy, third-party notices, trademark notice, MIT licence) are plain chips that open the offline
+  reader window on the first click. Next to the heading sits **bluepod.com.cn** as a real link —
+  one muted line that doubles as the copyright line (`版权所有 © bluepod.com.cn`). The whole block
+  is deliberately smaller and fainter than the switches above it, and the chips dropped from 11.5 px
+  to 11 px with tighter padding, so the footer reads like a footer instead of a second section.
+
+### Fixed
+
+- **The Start menu entry was invisible.** 1.1.1 tagged both shortcuts with
+  `WinShell::SetLnkAUMI "…" "com.plannudge.app"`. Windows then merged the two links into a single
+  AppUserModelID record whose cached display name was *Electron* (left over from development runs),
+  so `shell:AppsFolder` — the list Start actually renders — contained neither *计划提醒* nor
+  *PlanNudge* and searching either name returned nothing (measured 2026-11-29 on the user's PC:
+  `Get-StartApps` reported one entry, `Electron | com.plannudge.app`). `build/installer-shared.nsh`
+  no longer writes an AUMID: the app sets its own AppUserModelID at runtime, which is all the
+  taskbar grouping needs, and the shortcuts stay ordinary links named after their files.
+- **The shortcuts now live at the top level of the Start menu**, not inside a
+  `PlanNudge 计划提醒` folder: *计划提醒* is one click away in *All apps* and matches the search
+  box. Upgrading removes the old folder (its links and the directory itself), and the uninstaller
+  deletes the two top-level links it created. Verified by clearing the shell's stale
+  `UFH\SHC` / icon caches and restarting Explorer: `Get-StartApps` then listed
+  `计划提醒` and `卸载 计划提醒` with the right targets.
+
 ## [1.1.1] — 2026-11-29
 
 ### Changed

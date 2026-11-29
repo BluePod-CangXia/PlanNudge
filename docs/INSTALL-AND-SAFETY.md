@@ -15,7 +15,7 @@ instead.
 Every release note contains the SHA-256 of the installer. Compare it with what you downloaded:
 
 ```powershell
-Get-FileHash .\PlanNudge-1.1.1-Setup.exe -Algorithm SHA256 | Format-List
+Get-FileHash .\PlanNudge-1.1.2-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 The printed hash must match the release note exactly. If it does not, delete the file and
@@ -27,24 +27,25 @@ download it again from <https://github.com/BluePod-CangXia/PlanNudge/releases/la
 - Per-user install into `%LOCALAPPDATA%\Programs\plannudge` (the folder name comes from the
   package name; the installer lets you pick another folder); **no administrator rights**, no
   service, no driver.
-- Adds the standard Windows uninstall entry, a **Start menu folder** (`PlanNudge`, or
-  `PlanNudge 计划提醒` in the Chinese build) containing the app shortcut and an
-  **Uninstall PlanNudge** / **卸载 计划提醒** shortcut, and the desktop shortcut if you tick it.
-  Both links are written by `build/installer-shared.nsh` on every install, so an upgrade cannot
-  leave a folder with only the uninstall entry.
+- Adds the standard Windows uninstall entry, two **top-level Start menu shortcuts**
+  (`PlanNudge` + `Uninstall PlanNudge`, or `计划提醒` + `卸载 计划提醒` in the Chinese build), and
+  the desktop shortcut if you tick it. Both links are written by `build/installer-shared.nsh` on
+  every install, so an upgrade cannot leave a menu with only the uninstall entry; the shortcuts
+  carry no AppUserModelID (that made Windows merge them into one cached "Electron" entry in 1.1.1,
+  which hid the app from Start search).
 - Does **not** touch your browser, your other apps, or your personal files.
 - Copies the full texts of the MIT licence, the third-party notices, the privacy policy and the
   end user licence agreement to `resources\legal\` inside the install folder, so you can read
-  them offline without visiting any website. Inside the app, **Settings → Legal** (also
+  them offline without visiting any website. Inside the app, **Settings → About** (also
   **tray → Legal information**) opens the same files in a read-only reader.
 
 ### Uninstalling
 
-Two equivalent entry points; both remove the program files, the Start menu folder (with its two
-shortcuts), the desktop shortcut and the registry entries:
+Two equivalent entry points; both remove the program files, the two Start menu shortcuts, the
+desktop shortcut and the registry entries:
 
 1. **Settings → Apps → Installed apps** → *PlanNudge* → *Uninstall*.
-2. **Start menu → PlanNudge → Uninstall PlanNudge**.
+2. **Start menu → Uninstall PlanNudge**.
 
 The application window has no uninstall button on purpose — removal stays in the two places
 Windows users already look for it.
@@ -96,7 +97,7 @@ fork is legal under the MIT License, but we cannot vouch for it. See `TRADEMARK.
 每个版本的发布说明里都有安装包的 SHA-256：
 
 ```powershell
-Get-FileHash .\PlanNudge-1.1.1-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
+Get-FileHash .\PlanNudge-1.1.2-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 输出必须与发布说明完全一致。不一致就删掉，只从
@@ -107,20 +108,20 @@ Get-FileHash .\PlanNudge-1.1.1-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
 
 - 按当前用户安装到 `%LOCALAPPDATA%\Programs\plannudge`（目录名取自 package.json 的 name，安装时
   可以改到你想要的目录），**不需要管理员权限**，不装服务、不装驱动。
-- 写入 Windows 常规卸载项；开始菜单里建一个 `PlanNudge 计划提醒` 文件夹，里面放程序本体和
-  「卸载 计划提醒」快捷方式（两条都由 `build/installer-shared.nsh` 在每次安装时重建，升级不会
-  只剩卸载）；桌面快捷方式按你的勾选创建。
+- 写入 Windows 常规卸载项；开始菜单里建两条顶层快捷方式：`计划提醒` 和「卸载 计划提醒」（不再套
+  文件夹，开始菜单里直接能看到、也能直接搜到；两条都由 `build/installer-shared.nsh` 在每次安装时
+  重建，升级不会只剩卸载）；桌面快捷方式按你的勾选创建。
 - **不碰**浏览器、其他软件和个人文件。
 - 安装目录下的 `resources\legal\` 里有 MIT 许可证、第三方声明、隐私政策、用户协议的完整文本，
-  离线可查，不需要访问任何网站。在应用里也可以点「设置 → 法律信息」（或托盘菜单「法律信息」）
+  离线可查，不需要访问任何网站。在应用里也可以点「设置 → 关于」（或托盘菜单「法律信息」）
   直接读同一批文件。
 
 ### 卸载
 
-两个入口效果相同，都会删掉程序文件、开始菜单文件夹（连同里面的两条快捷方式）、桌面快捷方式和注册表项：
+两个入口效果相同，都会删掉程序文件、两条开始菜单快捷方式、桌面快捷方式和注册表项：
 
 1. **设置 → 应用 → 已安装的应用** 里找到 *计划提醒*（PlanNudge）→ *卸载*；
-2. **开始菜单 → PlanNudge 计划提醒 → 卸载 计划提醒**。
+2. **开始菜单 → 卸载 计划提醒**。
 
 软件窗口里没有卸载按钮是有意的：卸载只放在 Windows 用户本来就熟悉的那两个地方。
 

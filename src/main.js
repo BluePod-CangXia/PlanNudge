@@ -1632,7 +1632,8 @@ async function runEnglishSmokeTests() {
         titles,
         version: (document.querySelector('.version-line') || {}).textContent || '',
         legal: Array.from(document.querySelectorAll('#settingsOverlay [data-legal]')).map((el) => el.textContent.trim()),
-        legalSub: ((document.querySelector('#legalSub') || {}).textContent || '').trim()
+        aboutTitle: ((document.querySelector('#legalTitle') || {}).textContent || '').trim(),
+        aboutSite: ((document.querySelector('#aboutSite') || {}).textContent || '').trim().replace(/\\s+/g, ' ')
       };
     })()`);
     if (settings.titles.length !== 3) errors.push('settings should expose 3 switches, got ' + settings.titles.length);
@@ -1643,7 +1644,11 @@ async function runEnglishSmokeTests() {
     if (settings.legal.join('|').indexOf('Privacy policy') === -1) {
       errors.push('legal links are not English: ' + settings.legal.join(' | '));
     }
-    if (!settings.legalSub) errors.push('legal section has no description');
+    // 「关于」分区：标题是 About，右上角一行只有官网 + 版权，不再有说明文字
+    if (settings.aboutTitle !== 'About') errors.push('about section title is not English: ' + settings.aboutTitle);
+    if (settings.aboutSite.indexOf('bluepod.com.cn') === -1) {
+      errors.push('about section does not show the site / copyright: ' + settings.aboutSite);
+    }
 
     // 法律信息阅读窗口：英文构建必须选英文文档（docs/EULA.md），不能混进中文版
     await win.webContents.executeJavaScript(
@@ -3040,18 +3045,25 @@ async function runSmokeTests() {
         text: el.textContent.trim()
       }));
       const title = ((document.querySelector('#legalTitle') || {}).textContent || '').trim();
-      const sub = ((document.querySelector('#legalSub') || {}).textContent || '').trim();
+      const site = ((document.querySelector('#aboutSite') || {}).textContent || '').trim().replace(/\\s+/g, ' ');
+      const siteHref = ((document.querySelector('#aboutSite') || {}).href || '');
       document.querySelector('#settingsOverlay [data-legal="eula"]').click();
       await new Promise((resolve) => setTimeout(resolve, 600));
       document.querySelector('#settingsOverlay [data-close="settingsOverlay"]').click();
-      return { links, title, sub };
+      return { links, title, site, siteHref };
     })()`);
     if (legalLinks.links.length !== 5) {
-      errors.push('设置里的法律信息入口应为 5 个，实际 ' + legalLinks.links.length + ' 个');
+      errors.push('设置里的关于入口应为 5 个，实际 ' + legalLinks.links.length + ' 个');
     }
-    if (legalLinks.links.some((item) => !item.text)) errors.push('法律信息入口存在空文案');
-    if (legalLinks.title !== '法律信息') errors.push('法律信息分区标题不正确：' + legalLinks.title);
-    if (!legalLinks.sub) errors.push('法律信息分区缺少说明文字');
+    if (legalLinks.links.some((item) => !item.text)) errors.push('关于入口存在空文案');
+    if (legalLinks.title !== '关于') errors.push('关于分区标题不正确：' + legalLinks.title);
+    // 右上角只允许「版权 + 官网」这一行，域名必须是真的链接、不能再有说明文字
+    if (legalLinks.site.indexOf('bluepod.com.cn') === -1) {
+      errors.push('关于分区没有显示官网 / 版权：' + legalLinks.site);
+    }
+    if (legalLinks.siteHref.indexOf('https://bluepod.com.cn/') !== 0) {
+      errors.push('官网链接地址不正确：' + legalLinks.siteHref);
+    }
     if (!legalWin || legalWin.isDestroyed()) {
       errors.push('点「最终用户许可协议」没有打开阅读窗口');
     } else {

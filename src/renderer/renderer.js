@@ -63,7 +63,7 @@ async function init() {
     state.reminders = Array.isArray(snapshot.reminders) ? snapshot.reminders : [];
     state.settings = snapshot.settings || {};
     state.edge = ['left', 'right', 'top'].includes(snapshot.edge) ? snapshot.edge : 'right';
-    state.version = snapshot.version || '1.1.1';
+    state.version = snapshot.version || '1.1.2';
     state.canAutoLaunch = Boolean(snapshot.canAutoLaunch);
     state.inset = Boolean(snapshot.inset);
     state.alert = snapshot.alert || null;
@@ -1000,7 +1000,8 @@ function bindSettingsEvents() {
   });
 }
 
-// 设置里的法律信息入口：打开主进程的离线阅读窗口（EULA / 隐私 / 第三方 / 商标 / MIT）
+// 设置里「关于」分区的五个文档入口：打开主进程的离线阅读窗口
+// （EULA / 隐私 / 第三方 / 商标 / MIT）
 function bindLegalLinks() {
   $$('#settingsOverlay [data-legal]').forEach((link) => {
     const open = () => {
@@ -1020,6 +1021,19 @@ function bindLegalLinks() {
       event.preventDefault();
       open();
     });
+  });
+
+  // 右上角那行官网 / 版权：主进程只放行官网与官方仓库，一律在默认浏览器里打开，
+  // 不在应用里弹新窗口（面板是置顶的窄窗，弹出子窗口会挡住整个桌面边缘）。
+  const site = $('#aboutSite');
+  if (!site) return;
+  site.addEventListener('click', (event) => {
+    event.preventDefault();
+    try {
+      window.plannudge.openSite(site.href);
+    } catch (error) {
+      // 旧版主进程没有该通道时静默忽略
+    }
   });
 }
 

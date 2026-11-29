@@ -55,9 +55,10 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
 - **Two-step destructive actions.** Deleting a plan and clearing the Done list both require a
   second click within a few seconds; nothing is wiped by a stray click.
 - **A settings dialog with three switches.** Edge auto-hide, chime, launch at login. Under them
-  sit the version number and a **Legal** section: the end-user licence agreement, privacy
-  policy, third-party notices, trademark notice and the MIT licence open in a separate,
-  resizable reader that renders the files bundled in `resources\legal\` — offline, with
+  sit the version number and an **About** row: on the right, `bluepod.com.cn` — a real link that
+  also serves as the copyright line — and below it five chips (end-user licence agreement,
+  privacy policy, third-party notices, trademark notice, MIT licence) that open a separate,
+  resizable reader rendering the files bundled in `resources\legal\` — offline, with
   "show in folder" and a link to the same text on GitHub. The same entry is in the tray menu.
   Uninstalling deliberately lives outside the app (Start menu or Windows *Settings → Apps*), so
   the dialog only holds preferences.
@@ -71,8 +72,9 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
 1. Download `PlanNudge-<version>-Setup.exe` from
    [Releases](https://github.com/BluePod-CangXia/PlanNudge/releases/latest).
 2. Run it. The installer is per-user (no administrator rights), lets you choose the folder, and
-   creates a **Start menu folder** (`PlanNudge` → the app + `Uninstall PlanNudge`) plus an
-   optional desktop shortcut.
+   creates two top-level Start menu shortcuts — **PlanNudge** and **Uninstall PlanNudge** — plus an
+   optional desktop shortcut. Nothing sits in a sub-folder, so typing the app name in the Start menu
+   finds it immediately.
 3. Windows SmartScreen will show **"Windows protected your PC"** because the build is not
    signed with a commercial code-signing certificate. Choose *More info → Run anyway*, or
    verify the SHA-256 published with the release first. The exact command and the safety
@@ -80,7 +82,7 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
 4. Nothing is hidden behind a website: the installer shows the licence before it copies files,
    the same full texts (MIT licence, third-party notices, privacy policy, EULA, trademark
    notice) are placed in `resources\legal\` inside the install folder, and they can be read any
-   time from **Settings → Legal** without a network connection.
+   time from **Settings → About** without a network connection.
 
 The GitHub build is compiled with English as its interface language. The Chinese 中文版
 installer on the website is the same program, built with Chinese as its interface language;
@@ -90,11 +92,11 @@ keeps your plans.
 
 ### Uninstall
 
-Two entry points, both running the same NSIS uninstaller (program files, the Start menu folder
-with both shortcuts, the desktop shortcut and the uninstall registry entry are removed):
+Two entry points, both running the same NSIS uninstaller (program files, the two Start menu
+shortcuts, the desktop shortcut and the uninstall registry entry are removed):
 
 1. **Settings → Apps → Installed apps** → *PlanNudge* → *Uninstall*.
-2. **Start menu → PlanNudge → Uninstall PlanNudge**.
+2. **Start menu → Uninstall PlanNudge**.
 
 The app itself has no uninstall button: keeping removal in the two places Windows users already
 look keeps the settings dialog to preferences only.
