@@ -25,7 +25,6 @@ const state = {
   editorDue: 0,
   version: '',
   canAutoLaunch: false,
-  canUninstall: false,
   loaded: false,
   saving: false,
   inset: false,
@@ -64,9 +63,8 @@ async function init() {
     state.reminders = Array.isArray(snapshot.reminders) ? snapshot.reminders : [];
     state.settings = snapshot.settings || {};
     state.edge = ['left', 'right', 'top'].includes(snapshot.edge) ? snapshot.edge : 'right';
-    state.version = snapshot.version || '1.1.0';
+    state.version = snapshot.version || '1.1.1';
     state.canAutoLaunch = Boolean(snapshot.canAutoLaunch);
-  state.canUninstall = Boolean(snapshot.canUninstall);
     state.inset = Boolean(snapshot.inset);
     state.alert = snapshot.alert || null;
   } catch (error) {
@@ -792,7 +790,6 @@ function bindEvents() {
 
   bindSettingsEvents();
   bindLegalLinks();
-  bindUninstallLink();
 }
 
 function completeReminder(id) {
@@ -1026,28 +1023,7 @@ function bindLegalLinks() {
   });
 }
 
-// 设置里的「卸载」入口：主进程弹确认框（保留 / 删除数据）再启动 NSIS 卸载程序
-function bindUninstallLink() {
-  const link = $('#btnUninstall');
-  if (!link) return;
-  const run = () => {
-    try {
-      window.plannudge.uninstall();
-    } catch (error) {
-      // 旧版主进程没有该通道时静默忽略
-    }
-  };
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    run();
-  });
-  link.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    run();
-  });
-}
-
+// 设置里的三个开关：即时保存，面板里不设「完成」按钮
 async function toggleSetting(patch) {
   try {
     const settings = await window.plannudge.updateSettings(patch);
@@ -1065,8 +1041,6 @@ function syncSettingsForm() {
   $('#setAutoLaunch').checked = Boolean(settings.autoLaunch);
   $('#setAutoLaunch').disabled = !state.canAutoLaunch;
   $('#autoLaunchNote').hidden = state.canAutoLaunch;
-  const uninstallBlock = $('#uninstallBlock');
-  if (uninstallBlock) uninstallBlock.hidden = !state.canUninstall;
 }
 
 function pad(value) {

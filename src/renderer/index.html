@@ -217,7 +217,7 @@
             <input id="setAutoLaunch" type="checkbox" /><i></i>
           </label>
           <p id="autoLaunchNote" class="form-hint" hidden>安装版才支持开机自启</p>
-          <p class="form-hint version-line">PlanNudge <span id="appVersion">1.1.0</span></p>
+          <p class="form-hint version-line">PlanNudge <span id="appVersion">1.1.1</span></p>
 
           <!-- 应用内的法律层：安装向导的许可页只出现一次，装完后在这里随时回看
                全文（离线读安装目录 resources\legal\，链接用 <a> 而不是 <button>，
@@ -231,16 +231,6 @@
               <a href="#" role="button" tabindex="0" data-legal="thirdParty">第三方组件声明</a>
               <a href="#" role="button" tabindex="0" data-legal="trademark">商标说明</a>
               <a href="#" role="button" tabindex="0" data-legal="license">MIT 许可证</a>
-            </div>
-          </div>
-
-          <!-- 卸载入口：装好的版本才有 NSIS 卸载程序，开发态整块隐藏。
-               同样是 <a role="button">，设置弹窗里必须只剩右上角那一个 <button>（冒烟测试断言） -->
-          <div class="legal-block" id="uninstallBlock" hidden>
-            <p id="uninstallTitle" class="legal-title">卸载</p>
-            <p id="uninstallSub" class="legal-sub">卸载会删除程序文件与快捷方式；本机的计划数据要不要一起删，卸载时由你选择</p>
-            <div class="legal-links">
-              <a href="#" role="button" tabindex="0" id="btnUninstall">卸载本程序…</a>
             </div>
           </div>
         </div>

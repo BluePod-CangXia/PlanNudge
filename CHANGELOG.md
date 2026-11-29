@@ -10,6 +10,30 @@ All notable changes to this project are documented here. The format follows
 
 - Optional in-app language switch (today the interface language is fixed per installer).
 
+## [1.1.1] — 2026-11-29
+
+### Changed
+
+- **The in-app uninstall entry is gone.** The settings dialog no longer ends with an *Uninstall*
+  section, and the tray menu no longer carries *Uninstall PlanNudge…*. The `app:uninstall` IPC
+  channel, the confirmation dialog and the "delete my plans as well?" prompt were removed with
+  them — uninstalling now happens only through the Start menu shortcut or Windows
+  *Settings → Apps*, the way every other Windows program is removed. Nothing else in the app was
+  hidden: the legal section, the tray menu and the shortcuts stay where they were.
+- **Settings typography reworked.** Switch titles are 12.5 px with 11 px descriptions, section
+  titles and legal chips are one step larger, the version line uses tabular figures and the whole
+  dialog has more line height and padding — at 125 % scaling the old 10 px hints were hard to read.
+
+### Fixed
+
+- **The Start menu folder could end up with only the uninstall shortcut.** electron-builder's
+  `createStartMenuShortcut` builds the app shortcut on a fresh install but, on an update, only
+  renames an existing link; the 1.0.x installs never had one, so upgrading to 1.1.0 left a folder
+  containing just *卸载 计划提醒* (measured 2026-11-29). `build/installer-shared.nsh` now writes both
+  links itself — *计划提醒* / *PlanNudge* plus the uninstall shortcut — with the same target, icon
+  and AppUserModelID as the installer's own shortcut, so the folder always has a way to start the
+  app.
+
 ## [1.1.0] — 2026-11-29
 
 ### Added

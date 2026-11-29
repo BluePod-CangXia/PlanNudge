@@ -55,11 +55,12 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
 - **Two-step destructive actions.** Deleting a plan and clearing the Done list both require a
   second click within a few seconds; nothing is wiped by a stray click.
 - **A settings dialog with three switches.** Edge auto-hide, chime, launch at login. Under them
-  sit the version number, a **Legal** section and (installed build only) an **Uninstall** entry:
-  the end-user licence agreement, privacy
+  sit the version number and a **Legal** section: the end-user licence agreement, privacy
   policy, third-party notices, trademark notice and the MIT licence open in a separate,
   resizable reader that renders the files bundled in `resources\legal\` — offline, with
   "show in folder" and a link to the same text on GitHub. The same entry is in the tray menu.
+  Uninstalling deliberately lives outside the app (Start menu or Windows *Settings → Apps*), so
+  the dialog only holds preferences.
 - **Everything on your machine.** Plans live in `%APPDATA%\PlanNudge\data\store.json`, written
   atomically (temp file + rename). The app makes **no network requests at all** — no update
   check, no telemetry, no crash reporting.
@@ -89,16 +90,17 @@ keeps your plans.
 
 ### Uninstall
 
-Three entry points, all of which run the same NSIS uninstaller (program files, the Start menu
-folder, the desktop shortcut and the uninstall registry entry are removed):
+Two entry points, both running the same NSIS uninstaller (program files, the Start menu folder
+with both shortcuts, the desktop shortcut and the uninstall registry entry are removed):
 
 1. **Settings → Apps → Installed apps** → *PlanNudge* → *Uninstall*.
 2. **Start menu → PlanNudge → Uninstall PlanNudge**.
-3. Inside the panel: **Settings → Uninstall**, or **tray → Uninstall PlanNudge…**. This one asks
-   whether your plans should be deleted at the same time.
 
-Plans in `%APPDATA%\PlanNudge\data\store.json` are kept unless you pick the delete option in
-that in-app prompt; remove the folder yourself for a full reset. Details in
+The app itself has no uninstall button: keeping removal in the two places Windows users already
+look keeps the settings dialog to preferences only.
+
+Plans in `%APPDATA%\PlanNudge\data\store.json` are **kept** on purpose, so a mistaken uninstall
+does not destroy them; delete that folder yourself for a full reset. Details in
 [docs/INSTALL-AND-SAFETY.md](docs/INSTALL-AND-SAFETY.md).
 
 ### System requirements
