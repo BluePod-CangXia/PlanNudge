@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('plannudge', {
   closeAlert: () => ipcRenderer.send('alert:close'),
   hide: () => ipcRenderer.send('window:hide'),
   quit: () => ipcRenderer.send('app:quit'),
+  // 设置里的「卸载」入口：主进程弹出确认框（保留 / 删除数据），再启动 NSIS 卸载程序
+  uninstall: () => ipcRenderer.send('app:uninstall'),
   onInset: (callback) => subscribe('window:inset', callback),
   onReminders: (callback) => subscribe('reminders:changed', callback),
   onFocusReminder: (callback) => subscribe('focus-reminder', callback),

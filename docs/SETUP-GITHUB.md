@@ -96,13 +96,13 @@ Settings → **Code security and analysis**：
 ### 方式 A：让 GitHub Actions 打包（推荐，第一次用最好先本地验证一遍）
 
 ```powershell
-git tag -a v1.0.0 -m "PlanNudge 1.0.0"
-git push origin v1.0.0
+git tag -a v1.1.0 -m "PlanNudge 1.1.0"
+git push origin v1.1.0
 ```
 
 `.github/workflows/release.yml` 会在 windows-latest 上 `npm ci` → `npm run dist`，产物是
-`dist/PlanNudge-1.0.0-Setup.exe` 和同名 `.sha256`，然后自动创建 Release 并附上这两个文件 +
-自动生成的 release notes。
+`dist/PlanNudge-1.1.0-Setup.exe` 和同名 `.sha256`，然后自动创建 Release 并附上这两个文件 +
+显式写好的 release 正文（见 `.github/workflows/release.yml` 里的 `body`）。
 
 前置条件：Settings → **Actions → General → Workflow permissions** 选
 **Read and write permissions**（否则创建 Release 会 403）。
@@ -114,7 +114,7 @@ $env:ELECTRON_MIRROR = 'https://registry.npmmirror.com/-/binary/electron/'
 $env:ELECTRON_CUSTOM_DIR = '{{ version }}'
 $env:ELECTRON_BUILDER_BINARIES_MIRROR = 'https://registry.npmmirror.com/-/binary/electron-builder-binaries/'
 npm run dist:en
-Get-FileHash .\dist\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
+Get-FileHash .\dist\PlanNudge-1.1.0-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 `npm run dist:en` 用的是 `electron-builder.en.json`（英文界面 + 英文许可页 + 英文产品名
@@ -122,20 +122,20 @@ Get-FileHash .\dist\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
 打包设置的**唯一真源**——根目录 `package.json` 里已经**没有** `build` 段，免得出现「改了配置、
 打包却仍按旧设置」的情况。发 GitHub Release 时只上传英文包；中文包文件名带 `-zh-CN-` 后缀，容易区分。
 
-然后在 Releases → Draft a new release：tag `v1.0.0`、标题 `PlanNudge 1.0.0`、正文模板：
+然后在 Releases → Draft a new release：tag `v1.1.0`、标题 `PlanNudge 1.1.0`、正文模板：
 
 ```markdown
-## PlanNudge 1.0.0
+## PlanNudge 1.1.0
 
 English build (default UI language: English). 中文版请到官网下载：https://bluepod.com.cn/plannudge.html
 
 ### Download
-- `PlanNudge-1.0.0-Setup.exe` (Windows 10/11 x64, ~200 MB installed)
+- `PlanNudge-1.1.0-Setup.exe` (Windows 10/11 x64, ~250 MB installed)
 
 ### Verify (unsigned build — SmartScreen will warn)
 SHA-256: <粘贴上面的哈希>
 ```powershell
-Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256
+Get-FileHash .\PlanNudge-1.1.0-Setup.exe -Algorithm SHA256
 ```
 
 ### Changes

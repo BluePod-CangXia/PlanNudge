@@ -110,6 +110,9 @@ module.exports = {
   'settings.autoLaunchNote': 'Launch at login requires the installed version',
   'settings.legalTitle': 'Legal',
   'settings.legalHint': 'Confirmed on the licence page at install time — read the full text again here, offline',
+  'settings.uninstallTitle': 'Uninstall',
+  'settings.uninstallHint': 'Uninstalling removes the program files and shortcuts. You choose whether your local plans are deleted too.',
+  'settings.uninstall': 'Uninstall PlanNudge…',
 
   // — legal reader window (in-app copy of resources\legal\*) —
   'legal.windowTitle': 'Legal · PlanNudge',
@@ -184,7 +187,20 @@ module.exports = {
   'tray.autoLaunch': 'Launch at login',
   'tray.openData': 'Open data file',
   'tray.legal': 'Legal information',
+  'tray.uninstall': 'Uninstall PlanNudge…',
   'tray.quit': 'Quit',
+
+  // — uninstall (main process dialogs) —
+  'uninstall.title': 'Uninstall PlanNudge',
+  'uninstall.message': 'Uninstall PlanNudge?',
+  'uninstall.detail': 'The program files, the Start menu shortcut and the desktop shortcut will be removed and the app will quit. Your plans live in %APPDATA%\\PlanNudge\\data\\store.json — you can delete them as well (this cannot be undone).',
+  'uninstall.cancel': 'Cancel',
+  'uninstall.keep': 'Uninstall and keep my plans',
+  'uninstall.wipe': 'Uninstall and delete all data',
+  'uninstall.wipeFailed': 'The local data folder could not be deleted (a file may be locked), so the uninstall was cancelled. Close other windows, or delete the PlanNudge folder under %APPDATA%, then try again.',
+  'uninstall.missing': 'The uninstaller could not be found. Remove PlanNudge from Settings → Apps, or delete the installation folder.',
+  'uninstall.devNote': 'There is no installed uninstaller in development mode; this entry only works in the installed build.',
+  'uninstall.failed': 'Could not start the uninstaller: {error}',
   'main.invalidData': 'The reminder data has an invalid shape',
   'main.defaultPlanTitle': 'PlanNudge',
   'relative.due': 'Due now',

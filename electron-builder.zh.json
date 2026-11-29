@@ -39,7 +39,9 @@
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
+    "menuCategory": "PlanNudge 计划提醒",
     "shortcutName": "计划提醒",
+    "include": "build/installer-zh.nsh",
     "deleteAppDataOnUninstall": false,
     "license": "build/license-zh.rtf"
   }

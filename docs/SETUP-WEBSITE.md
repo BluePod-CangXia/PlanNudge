@@ -24,11 +24,13 @@
 - 下载按钮：`PlanNudge-<版本>-zh-CN-Setup.exe`（中文界面版本；GitHub 上的英文版是
   `PlanNudge-<版本>-Setup.exe`，两个文件名不同，便于区分）
 - **SHA-256 哈希值**（可直接复制的纯文本），以及校验方法：
-  `Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256`
+  `Get-FileHash .\PlanNudge-1.1.0-Setup.exe -Algorithm SHA256`
 - 一句「本版本未购买商业代码签名证书，SmartScreen 会提示『未知发布者』，属正常现象」+
   链接到安装与安全说明
 - 三条链接：[隐私政策](/privacy) · [用户协议](/eula) · [更新日志](/changelog)
-- 卸载说明：设置 → 应用 → 卸载；数据保留在 `%APPDATA%\PlanNudge`，如需彻底清除请手动删除
+- 卸载说明：三个入口都能卸（设置 → 应用 → 卸载；开始菜单 `PlanNudge 计划提醒 → 卸载 计划提醒`；
+  软件里「设置 → 卸载本程序…」或托盘菜单），数据默认保留在 `%APPDATA%\PlanNudge`，应用内卸载可
+  直接勾选删除，其他方式如需彻底清除请手动删除该目录
 - 「GitHub 源码 / 英文版」链接：<https://github.com/BluePod-CangXia/PlanNudge>
 
 建议再加一块「为什么免费」：一句话说清没有账号、没有内购、不联网，比任何营销文案都有效。
@@ -49,7 +51,7 @@
 
 | 做法 | 评价 |
 | --- | --- |
-| 直接放网站服务器（`/downloads/PlanNudge-1.0.0-Setup.exe`） | 最简单，注意 Nginx 的 `Content-Type: application/octet-stream` 与 `Content-Disposition: attachment` |
+| 直接放网站服务器（`/downloads/PlanNudge-1.1.0-zh-CN-Setup.exe`） | 最简单，注意 Nginx 的 `Content-Type: application/octet-stream` 与 `Content-Disposition: attachment` |
 | 对象存储 + CDN（OSS/COS/S3） | 适合流量大，记得设防盗链与流量告警，避免被刷爆账单 |
 | 放 GitHub Releases，官网只放按钮 | 省流量，但国内下载体验差；建议**两者都放**，官网为主 |
 
@@ -111,7 +113,10 @@
 > 剩一个中文字符就失败）都必须为 0，再对外发版。
 >
 > 安装包本身要人工点一遍：语言/产品名是否正确、**许可页是否出现且必须点「我接受」才能继续**、
-> 安装目录能否改、桌面与开始菜单快捷方式是否创建、卸载后 `%APPDATA%\PlanNudge\data\` 是否保留。
+> 安装目录能否改、开始菜单是否出现 `PlanNudge 计划提醒` 文件夹（里面是程序本体 +
+> 「卸载 计划提醒」）、桌面快捷方式是否创建、应用内「设置 → 卸载本程序…」与托盘
+> 「卸载计划提醒…」是否弹出「保留 / 删除数据」确认框并能真正卸载、卸载后
+> `%APPDATA%\PlanNudge\data\` 是否按选择保留或删除。
 
 ## 7. 软件著作权登记（可选，但在国内很实用）
 

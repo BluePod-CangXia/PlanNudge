@@ -10,6 +10,29 @@ All notable changes to this project are documented here. The format follows
 
 - Optional in-app language switch (today the interface language is fixed per installer).
 
+## [1.1.0] — 2026-11-29
+
+### Added
+
+- **Uninstall from inside the app.** The settings dialog now ends with an *Uninstall* section
+  and the tray menu has an *Uninstall PlanNudge…* entry (both hidden outside an installed
+  build). They ask whether your plans should be deleted as well, then quit the app and hand
+  over to the NSIS uninstaller a few seconds later, so the running `.exe` is not locked while
+  it deletes itself.
+- The installer now creates a **Start menu folder** (`PlanNudge` / `PlanNudge 计划提醒`)
+  containing the app shortcut and a new **Uninstall** shortcut — implemented with
+  `build/installer-shared.nsh` + `build/installer-zh.nsh` / `installer-en.nsh` through
+  `nsis.include` and `nsis.menuCategory`. Typing "PlanNudge" in the Start menu now finds the
+  app instead of nothing.
+- Smoke assertions: the settings dialog still holds exactly one `<button>`, exposes the
+  uninstall entry with the translated label, and hides it when no installed uninstaller exists.
+
+### Fixed
+
+- Docs claimed the app installs into `%LOCALAPPDATA%\Programs\PlanNudge`; the real folder comes
+  from the package name and is `%LOCALAPPDATA%\Programs\plannudge` (README,
+  docs/INSTALL-AND-SAFETY.md).
+
 ## [1.0.0] — 2026-11-28
 
 ### Added

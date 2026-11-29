@@ -166,6 +166,11 @@
       link.textContent = t('legal.' + link.dataset.legal);
     });
 
+    // 卸载分区（只有安装版才显示，可见性由 syncSettingsForm 按 canUninstall 切换）
+    $('#uninstallTitle').textContent = t('settings.uninstallTitle');
+    $('#uninstallSub').textContent = t('settings.uninstallHint');
+    $('#btnUninstall').textContent = t('settings.uninstall');
+
     setLeadingText($('.alert-chip'), t('alert.chip'));
     setAttrs($('#btnCloseAlert'), {
       title: t('alert.closeTitle'),

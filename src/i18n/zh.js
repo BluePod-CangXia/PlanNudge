@@ -110,6 +110,9 @@ module.exports = {
   'settings.autoLaunchNote': '安装版才支持开机自启',
   'settings.legalTitle': '法律信息',
   'settings.legalHint': '安装时已在许可页确认，这里可随时回看全文（随程序离线保存）',
+  'settings.uninstallTitle': '卸载',
+  'settings.uninstallHint': '卸载会删除程序文件与快捷方式；本机的计划数据要不要一起删，卸载时由你选择',
+  'settings.uninstall': '卸载本程序…',
 
   // — legal reader window (in-app copy of resources\legal\*) —
   'legal.windowTitle': '法律信息 —— 计划提醒',
@@ -184,7 +187,20 @@ module.exports = {
   'tray.autoLaunch': '开机自动启动',
   'tray.openData': '打开数据文件',
   'tray.legal': '法律信息',
+  'tray.uninstall': '卸载计划提醒…',
   'tray.quit': '退出',
+
+  // — uninstall (main process dialogs) —
+  'uninstall.title': '卸载计划提醒',
+  'uninstall.message': '确定要卸载计划提醒吗？',
+  'uninstall.detail': '程序文件、开始菜单与桌面快捷方式都会被删除，卸载完程序会退出。你的计划保存在 %APPDATA%\\PlanNudge\\data\\store.json，可以选择一起删除（删除后无法恢复）。',
+  'uninstall.cancel': '取消',
+  'uninstall.keep': '卸载并保留计划数据',
+  'uninstall.wipe': '卸载并删除全部数据',
+  'uninstall.wipeFailed': '本地数据没能删干净（文件可能被占用），卸载已取消。请先关掉其他窗口，或手动删除 %APPDATA% 下的 PlanNudge 目录后再试。',
+  'uninstall.missing': '找不到卸载程序。请到「设置 → 应用 → 计划提醒」里卸载，或直接删除安装目录。',
+  'uninstall.devNote': '开发模式下没有安装的卸载程序，这条入口只在安装版里可用。',
+  'uninstall.failed': '启动卸载程序失败：{error}',
   'main.invalidData': '提醒数据格式不正确',
   'main.defaultPlanTitle': '计划提醒',
   'relative.due': '时间已到',

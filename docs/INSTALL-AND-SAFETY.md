@@ -15,7 +15,7 @@ instead.
 Every release note contains the SHA-256 of the installer. Compare it with what you downloaded:
 
 ```powershell
-Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
+Get-FileHash .\PlanNudge-1.1.0-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 The printed hash must match the release note exactly. If it does not, delete the file and
@@ -24,12 +24,26 @@ download it again from <https://github.com/BluePod-CangXia/PlanNudge/releases/la
 
 ### What the installer does
 
-- Per-user install into `%LOCALAPPDATA%\Programs\PlanNudge` (or the folder you choose);
-  **no administrator rights**, no service, no driver.
-- Adds the standard Windows uninstall entry and the shortcuts you tick.
+- Per-user install into `%LOCALAPPDATA%\Programs\plannudge` (the folder name comes from the
+  package name; the installer lets you pick another folder); **no administrator rights**, no
+  service, no driver.
+- Adds the standard Windows uninstall entry, a **Start menu folder** (`PlanNudge`) containing
+  the app and an **Uninstall PlanNudge** shortcut, and the desktop shortcut if you tick it.
 - Does **not** touch your browser, your other apps, or your personal files.
-- Uninstalling keeps `%APPDATA%\PlanNudge\data\` on purpose (so a mistake does not delete
-  your plans). Delete that folder manually for a full reset.
+
+### Uninstalling
+
+Three equivalent entry points; all of them remove the program files, both shortcuts and the
+registry entries:
+
+1. **Settings → Apps → Installed apps** → *PlanNudge* → *Uninstall*.
+2. **Start menu → PlanNudge → Uninstall PlanNudge**.
+3. Inside the app: **Settings → Uninstall** (or **tray → Uninstall PlanNudge…**). It first asks
+   whether your plans should be kept, then hands over to the same NSIS uninstaller.
+
+The uninstaller **keeps** `%APPDATA%\PlanNudge\data\` on purpose (so a mistake does not delete
+your plans); the in-app entry lets you delete it at the same time. For a full manual reset,
+remove that folder after uninstalling.
 - The full texts of the MIT licence, the third-party notices, the privacy policy and the end
   user licence agreement are copied to `resources\legal\` inside the install folder, so you can
   read them offline without visiting any website. Inside the app, **Settings → Legal** (also
@@ -79,7 +93,7 @@ fork is legal under the MIT License, but we cannot vouch for it. See `TRADEMARK.
 每个版本的发布说明里都有安装包的 SHA-256：
 
 ```powershell
-Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
+Get-FileHash .\PlanNudge-1.1.0-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 输出必须与发布说明完全一致。不一致就删掉，只从
@@ -88,12 +102,23 @@ Get-FileHash .\PlanNudge-1.0.0-Setup.exe -Algorithm SHA256 | Format-List
 
 ### 安装程序做了什么
 
-- 按当前用户安装到 `%LOCALAPPDATA%\Programs\PlanNudge`（或你选的目录），**不需要管理员
-  权限**，不装服务、不装驱动。
-- 写入 Windows 常规卸载项，创建你勾选的快捷方式。
+- 按当前用户安装到 `%LOCALAPPDATA%\Programs\plannudge`（目录名取自 package.json 的 name，安装时
+  可以改到你想要的目录），**不需要管理员权限**，不装服务、不装驱动。
+- 写入 Windows 常规卸载项；开始菜单里建一个 `PlanNudge 计划提醒` 文件夹，里面放程序本体和
+  「卸载 计划提醒」快捷方式；桌面快捷方式按你的勾选创建。
 - **不碰**浏览器、其他软件和个人文件。
-- 卸载时**保留** `%APPDATA%\PlanNudge\data\`（避免误卸载丢计划）；要彻底清除请手动删除该
-  文件夹。
+
+### 卸载
+
+三个入口效果相同，都会删掉程序文件、快捷方式和注册表项：
+
+1. **设置 → 应用 → 已安装的应用** 里找到 *计划提醒*（PlanNudge）→ *卸载*；
+2. **开始菜单 → PlanNudge 计划提醒 → 卸载 计划提醒**；
+3. 应用内 **设置 → 卸载**（或托盘菜单「卸载计划提醒…」）——先问你计划数据要不要一起删，
+   再交给同一个卸载程序。
+
+卸载程序**默认保留** `%APPDATA%\PlanNudge\data\`（避免误卸载丢计划）；从应用内卸载可以直接
+勾选删除。想彻底手动清理，卸载完再把该文件夹删掉即可。
 - 安装目录下的 `resources\legal\` 里有 MIT 许可证、第三方声明、隐私政策、用户协议的完整文本，
   离线可查，不需要访问任何网站。在应用里也可以点「设置 → 法律信息」（或托盘菜单「法律信息」）
   直接读同一批文件。

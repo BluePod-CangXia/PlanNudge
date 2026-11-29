@@ -3,6 +3,7 @@
 const {
   app,
   BrowserWindow,
+  dialog,
   Tray,
   Menu,
   ipcMain,
@@ -14,6 +15,7 @@ const {
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
+const { spawn } = require('node:child_process');
 const { Store, DAY, clamp } = require('./store');
 const i18n = require('./i18n');
 
@@ -1335,6 +1337,7 @@ function refreshTray() {
       { type: 'separator' },
       { label: t('tray.openData'), click: openDataFolder },
       { label: t('tray.legal'), click: () => openLegalWindow('eula') },
+      { label: t('tray.uninstall'), click: () => { promptUninstall(); } },
       {
         label: t('tray.quit'),
         click: () => {
@@ -1377,6 +1380,110 @@ function openDataFolder() {
   shell.openPath(dir);
 }
 
+// —— 卸载 ——
+// 安装目录里由 NSIS 生成的卸载程序（Uninstall <产品名>.exe）。开发态没有，返回 null。
+function uninstallerPath() {
+  if (!app.isPackaged) return null;
+  try {
+    const dir = path.dirname(app.getPath('exe'));
+    const file = fs.readdirSync(dir).find((name) => /^uninstall.*\.exe$/i.test(name));
+    return file ? path.join(dir, file) : null;
+  } catch (error) {
+    console.warn('[uninstall]', error.message);
+    return null;
+  }
+}
+
+// 只删 data 目录（store.json 在里面）。userData 下还有 Chromium 的缓存，不在这里处理。
+function removeLocalData() {
+  try {
+    fs.rmSync(path.dirname(dataFile()), { recursive: true, force: true });
+    return true;
+  } catch (error) {
+    console.warn('[uninstall]', error.message);
+    return false;
+  }
+}
+
+// 先退出自己再让卸载程序删文件，否则 exe 被占着删不掉：用 detached 的 cmd 延迟几秒再启动。
+function launchUninstaller(exe) {
+  const command = `start "" "${exe}" /currentuser`;
+  try {
+    const child = spawn(
+      process.env.ComSpec || 'cmd.exe',
+      ['/d', '/s', '/c', `ping -n 4 127.0.0.1 >nul & ${command}`],
+      { detached: true, stdio: 'ignore', windowsHide: true }
+    );
+    child.unref();
+    return true;
+  } catch (error) {
+    console.warn('[uninstall]', error.message);
+    return false;
+  }
+}
+
+async function showMessage(options) {
+  try {
+    if (win && !win.isDestroyed()) return await dialog.showMessageBox(win, options);
+    return await dialog.showMessageBox(options);
+  } catch (error) {
+    console.warn('[uninstall]', error.message);
+    return { response: 0 };
+  }
+}
+
+// 托盘菜单与设置里的「卸载」共用这条路径：确认 →（可选）删本地数据 → 交给 NSIS 卸载程序 → 退出
+async function promptUninstall() {
+  const exe = uninstallerPath();
+  if (!exe) {
+    await showMessage({
+      type: 'info',
+      title: t('uninstall.title'),
+      message: app.isPackaged ? t('uninstall.missing') : t('uninstall.devNote'),
+      buttons: ['OK'],
+      noLink: true
+    });
+    return;
+  }
+
+  const { response } = await showMessage({
+    type: 'warning',
+    title: t('uninstall.title'),
+    message: t('uninstall.message'),
+    detail: t('uninstall.detail'),
+    buttons: [t('uninstall.cancel'), t('uninstall.keep'), t('uninstall.wipe')],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true
+  });
+  if (response === 0) return;
+
+  if (response === 2 && !removeLocalData()) {
+    await showMessage({
+      type: 'warning',
+      title: t('uninstall.title'),
+      message: t('uninstall.wipeFailed'),
+      buttons: ['OK'],
+      noLink: true
+    });
+    return;
+  }
+
+  quitting = true;
+  if (!launchUninstaller(exe)) {
+    await showMessage({
+      type: 'error',
+      title: t('uninstall.title'),
+      message: t('uninstall.failed', { error: exe }),
+      buttons: ['OK'],
+      noLink: true
+    });
+    quitting = false;
+    return;
+  }
+  app.quit();
+}
+
 function resetPosition() {
   // 复位到“启动位置”：贴住屏幕右侧、垂直居中（沿用上次高度）
   leaveInsetSync();
@@ -1409,6 +1516,7 @@ function registerIpc() {
     alert: alertState,
     version: app.getVersion(),
     canAutoLaunch: app.isPackaged,
+    canUninstall: Boolean(uninstallerPath()),
     isSmoke: IS_SMOKE
   }));
 
@@ -1478,6 +1586,11 @@ function registerIpc() {
   ipcMain.on('app:quit', () => {
     quitting = true;
     app.quit();
+  });
+
+  // 设置里的「卸载」入口（托盘菜单走同一个函数）
+  ipcMain.on('app:uninstall', () => {
+    promptUninstall();
   });
 }
 
@@ -2998,6 +3111,9 @@ async function runSmokeTests() {
         hasDataDirHint: Boolean(document.querySelector('#dataDir')),
         versionText: versionLine ? versionLine.textContent.replace(/\\s+/g, ' ').trim() : '',
         versionLabel: versionLine ? versionLine.textContent.includes('计划提醒') : false,
+        hasUninstallEntry: Boolean(document.querySelector('#settingsOverlay #btnUninstall')),
+        uninstallText: ((document.querySelector('#settingsOverlay #btnUninstall') || {}).textContent || '').trim(),
+        uninstallHidden: Boolean((document.querySelector('#settingsOverlay #uninstallBlock') || {}).hidden),
         soundHint: (() => {
           const line = Array.from(document.querySelectorAll('#settingsOverlay .switch-line small')).find((el) =>
             el.textContent.includes('不占用系统提示音')
@@ -3025,6 +3141,12 @@ async function runSmokeTests() {
       errors.push('设置底部的版本行应只剩「PlanNudge 版本号」：' + settingsState.versionText);
     }
     if (!settingsState.soundHint) errors.push('提示音说明文字没有写明不占用系统提示音');
+    // 卸载入口：设置里必须有一个（<a role="button">，不能破坏「只剩右上角一个 <button>」）
+    if (!settingsState.hasUninstallEntry) errors.push('设置里缺少「卸载本程序」入口');
+    if (settingsState.uninstallText !== '卸载本程序…') {
+      errors.push('设置里的卸载入口文案不对：' + settingsState.uninstallText);
+    }
+    if (!settingsState.uninstallHidden) errors.push('开发态没有卸载程序，设置里的卸载入口应当隐藏');
 
     // 应用内法律层：设置里的 5 个入口必须齐全，点一下能打开离线阅读窗口（读 resources\legal\）
     const legalLinks = await win.webContents.executeJavaScript(`(async () => {
