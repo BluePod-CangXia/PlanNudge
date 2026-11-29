@@ -1511,9 +1511,9 @@ select.input option {
 }
 
 /* 设置里的「关于」分区：整块比上面的开关区更小、更淡，像页脚一样退到背景里。
-   右上角一行是官网 bluepod.com.cn（域名可点，同时就是版权署名）；
-   下面五项文档点开就直接进离线阅读窗口。入口一律 <a role="button">：
-   设置弹窗里必须只剩右上角那一个 <button>（冒烟测试断言）。 */
+   第一行左边只有一个「关于」超链接（网址样式，点开进离线阅读窗口，文档在窗口里换页签），
+   右边是官网 bluepod.com.cn（域名可点，同时就是版权署名）；第二行是一句状态说明。
+   入口一律 <a role="button">：设置弹窗里必须只剩右上角那一个 <button>（冒烟测试断言）。 */
 .legal-block {
   margin-top: 15px;
   padding-top: 11px;
@@ -1527,12 +1527,35 @@ select.input option {
   gap: 10px;
 }
 
-.legal-title {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
+/* 「关于」：整块唯一的入口，长得跟网址一样——10px 淡灰小字，静息时只有一条点线，
+   悬停 / 聚焦才变蓝并转成实线。不做胶囊、不加边框，避免再出现一排按钮的重量 */
+.about-link {
+  flex: none;
   color: var(--dim);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: color 0.14s ease, opacity 0.14s ease;
+}
+
+.about-link:hover,
+.about-link:focus-visible {
+  color: var(--accent);
+  opacity: 1;
+  text-decoration-style: solid;
+}
+
+.about-link:focus-visible {
+  outline: none;
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px rgba(47, 111, 176, 0.18);
 }
 
 /* 官网 + 版权：一行 10.5px 小字；平时只是灰字，悬停 / 聚焦时才变蓝加下划线 */
@@ -1564,36 +1587,15 @@ select.input option {
   box-shadow: 0 0 0 3px rgba(47, 111, 176, 0.18);
 }
 
-.legal-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
-}
-
-.legal-links a {
-  padding: 4px 10px;
-  border: 1px solid var(--hair);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6);
-  color: var(--dim);
-  font-size: 11px;
+/* 「完全离线 · 不联网 · 无广告 · 永久免费」：跟着「关于」那一行的一句状态说明，
+   字号再压一档，颜色更淡，整块像页脚注脚而不是第二个分区 */
+.about-hint {
+  margin: 2px 0 0;
+  font-size: 10px;
   line-height: 1.5;
-  letter-spacing: 0.15px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-}
-
-.legal-links a:hover {
-  background: #ffffff;
-  border-color: var(--hair-strong);
-  color: var(--text);
-}
-
-.legal-links a:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(47, 111, 176, 0.18);
+  letter-spacing: 0.2px;
+  color: var(--dim);
+  opacity: 0.7;
 }
 
 /* 到点提醒框：只有这一张卡片，点右上角 X 关闭；缩进时整块隐藏，只留闪烁的窄条 */

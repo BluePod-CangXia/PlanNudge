@@ -10,6 +10,31 @@ All notable changes to this project are documented here. The format follows
 
 - Optional in-app language switch (today the interface language is fixed per installer).
 
+## [1.1.3] — 2026-11-29
+
+### Changed
+
+- **The whole *About* block is one hyperlink.** Both builds now show a single muted, URL-style
+  *关于 / About* link in the settings footer — 10 px, 72 % opacity, dotted underline that turns
+  solid on hover — and nothing else: no chips, no second row of per-document entries. Clicking it
+  opens the offline reader window, where three tabs — *隐私政策 / 用户协议 / 开源许可与第三方组件*
+  — switch between the privacy policy, the end-user licence agreement and one composite page that
+  stacks `LICENSE`, `THIRD-PARTY-NOTICES.md` and `TRADEMARK.md` behind translated section headings.
+  The files still ship verbatim in `resources\legal\`, so the MIT / BSD-3 obligations are untouched,
+  and "show in folder" in the third tab still reveals the bundled originals.
+- The muted status line under the link — *完全离线 · 不联网 · 无广告 · 永久免费* — drops to 10 px /
+  70 % opacity along with it, so the footer reads as a footnote instead of a second section.
+- The reader window, the tray entry *法律信息 / Legal* and the `legal:open` fallback all open on
+  the privacy policy.
+
+### Fixed
+
+- **The Chinese build showed English text for three documents.** `thirdParty`, `trademark` and
+  `license` were plain file names with no i18n keys, so the reader window titled those pages
+  *Third-party notices* / *Trademark notice* / *MIT License* in the Chinese UI. Every reader string
+  (window title, tabs, section headings, footer note) and the new About tooltip now come from
+  `src/i18n/`.
+
 ## [1.1.2] — 2026-11-29
 
 ### Changed

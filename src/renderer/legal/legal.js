@@ -13,16 +13,16 @@
   const locale = payload.locale === 'zh' ? 'zh' : 'en';
   const strings = payload.strings || {};
 
-  const DOCS = ['eula', 'privacy', 'thirdParty', 'trademark', 'license'];
+  // 关于里只有三个入口，阅读窗口的页签与之对应；licenses 由主进程把
+  // LICENSE / THIRD-PARTY-NOTICES.md / TRADEMARK.md 三份原文拼成一页
+  const DOCS = ['privacy', 'eula', 'licenses'];
 
   // 「在线查看」指向官方仓库里的同一份文件（主进程侧做了域名白名单）
   const REPO = 'https://github.com/BluePod-CangXia/PlanNudge/blob/main/';
   const ONLINE = {
-    eula: locale === 'zh' ? REPO + 'docs/EULA.zh-CN.md' : REPO + 'docs/EULA.md',
     privacy: locale === 'zh' ? REPO + 'docs/PRIVACY.zh-CN.md' : REPO + 'docs/PRIVACY.md',
-    thirdParty: REPO + 'THIRD-PARTY-NOTICES.md',
-    trademark: REPO + 'TRADEMARK.md',
-    license: REPO + 'LICENSE'
+    eula: locale === 'zh' ? REPO + 'docs/EULA.zh-CN.md' : REPO + 'docs/EULA.md',
+    licenses: REPO + 'THIRD-PARTY-NOTICES.md'
   };
 
   const tabs = document.getElementById('legalTabs');
@@ -34,7 +34,7 @@
   const onlineBtn = document.getElementById('btnOnline');
   const closeBtn = document.getElementById('btnCloseLegal');
 
-  let current = 'eula';
+  let current = 'privacy';
 
   function fill(template, params) {
     if (typeof template !== 'string' || !params) return template;
@@ -233,7 +233,7 @@
   }
 
   async function loadDoc(key) {
-    current = DOCS.indexOf(key) >= 0 ? key : 'eula';
+    current = DOCS.indexOf(key) >= 0 ? key : 'privacy';
     titleEl.textContent = t('legal.' + current);
     metaEl.textContent = '';
     markActiveTab();
@@ -297,5 +297,5 @@
 
   applyStaticText();
   if (bridge.onShow) bridge.onShow((key) => loadDoc(key));
-  loadDoc(new URLSearchParams(window.location.search).get('doc') || 'eula');
+  loadDoc(new URLSearchParams(window.location.search).get('doc') || 'privacy');
 })();

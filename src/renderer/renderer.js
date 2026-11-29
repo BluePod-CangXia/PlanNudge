@@ -63,7 +63,7 @@ async function init() {
     state.reminders = Array.isArray(snapshot.reminders) ? snapshot.reminders : [];
     state.settings = snapshot.settings || {};
     state.edge = ['left', 'right', 'top'].includes(snapshot.edge) ? snapshot.edge : 'right';
-    state.version = snapshot.version || '1.1.2';
+    state.version = snapshot.version || '1.1.3';
     state.canAutoLaunch = Boolean(snapshot.canAutoLaunch);
     state.inset = Boolean(snapshot.inset);
     state.alert = snapshot.alert || null;
@@ -1000,8 +1000,8 @@ function bindSettingsEvents() {
   });
 }
 
-// 设置里「关于」分区的五个文档入口：打开主进程的离线阅读窗口
-// （EULA / 隐私 / 第三方 / 商标 / MIT）
+// 设置里「关于」这一个入口：打开主进程的离线阅读窗口
+// （窗口里用页签切换隐私政策 / 用户协议 / 开源许可与第三方组件）
 function bindLegalLinks() {
   $$('#settingsOverlay [data-legal]').forEach((link) => {
     const open = () => {

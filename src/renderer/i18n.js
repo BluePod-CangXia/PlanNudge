@@ -159,12 +159,17 @@
     });
     $('#autoLaunchNote').textContent = t('settings.autoLaunchNote');
 
-    // 设置里的「关于」分区：右边一行是官网兼版权，下面五个入口打开独立的离线阅读窗口
-    $('#legalTitle').textContent = t('settings.aboutTitle');
+    // 设置里的「关于」分区：左边是「关于」超链接（点开离线阅读窗口），右边是官网兼版权
+    const aboutOpen = $('#aboutOpen');
+    if (aboutOpen) {
+      aboutOpen.textContent = t('settings.aboutTitle');
+      setAttrs(aboutOpen, {
+        title: t('settings.aboutOpenHint'),
+        'aria-label': t('settings.aboutOpenHint')
+      });
+    }
     $('#aboutCopyright').textContent = t('settings.aboutCopyright');
-    $$('#settingsOverlay [data-legal]').forEach((link) => {
-      link.textContent = t('legal.' + link.dataset.legal);
-    });
+    $('#aboutHint').textContent = t('settings.aboutHint');
 
     setLeadingText($('.alert-chip'), t('alert.chip'));
     setAttrs($('#btnCloseAlert'), {

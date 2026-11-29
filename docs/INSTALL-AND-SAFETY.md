@@ -15,7 +15,7 @@ instead.
 Every release note contains the SHA-256 of the installer. Compare it with what you downloaded:
 
 ```powershell
-Get-FileHash .\PlanNudge-1.1.2-Setup.exe -Algorithm SHA256 | Format-List
+Get-FileHash .\PlanNudge-1.1.3-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 The printed hash must match the release note exactly. If it does not, delete the file and
@@ -97,7 +97,7 @@ fork is legal under the MIT License, but we cannot vouch for it. See `TRADEMARK.
 每个版本的发布说明里都有安装包的 SHA-256：
 
 ```powershell
-Get-FileHash .\PlanNudge-1.1.2-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
+Get-FileHash .\PlanNudge-1.1.3-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
 ```
 
 输出必须与发布说明完全一致。不一致就删掉，只从

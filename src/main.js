@@ -137,28 +137,58 @@ function assetPath(file) {
 // 法律文档：随包附带的 Markdown。打包后位于 resources\legal\（见 electron-builder.*.json
 // 的 extraResources），开发态与冒烟测试直接读仓库里的同一份文件。
 const LEGAL_DOCS = {
-  eula: { zh: 'docs/EULA.zh-CN.md', en: 'docs/EULA.md' },
   privacy: { zh: 'docs/PRIVACY.zh-CN.md', en: 'docs/PRIVACY.md' },
-  thirdParty: 'THIRD-PARTY-NOTICES.md',
-  trademark: 'TRADEMARK.md',
-  license: 'LICENSE'
+  eula: { zh: 'docs/EULA.zh-CN.md', en: 'docs/EULA.md' },
+  // 关于里的第三项：三份原文合成一页（原来分三个入口）。files 的顺序就是页内顺序，
+  // 小节标题走 i18n；原文逐份保留在 resources/legal 下，合规要求照旧满足。
+  licenses: {
+    files: ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'TRADEMARK.md'],
+    sections: ['legal.licensesMit', 'legal.licensesThirdParty', 'legal.licensesTrademark']
+  }
 };
 
-function legalDocPath(key) {
-  const entry = LEGAL_DOCS[key];
-  if (!entry) return null;
-  const relative = typeof entry === 'string' ? entry : entry[i18n.getLocale()] || entry.en;
-  // extraResources 把 docs/EULA.zh-CN.md 摊平到 legal\EULA.zh-CN.md，只有文件名是稳定的
+// 一个入口对应的原始文件列表（简单文档一份，licenses 三份）
+function legalEntryFiles(entry) {
+  if (typeof entry === 'string') return [entry];
+  if (entry.files) return entry.files.slice();
+  const relative = entry[i18n.getLocale()] || entry.en;
+  return [relative];
+}
+
+function legalFile(relative) {
+  // extraResources 把 docs/EULA.zh-CN.md 摊平到 legal 目录，只有文件名是稳定的
   return app.isPackaged
     ? path.join(process.resourcesPath, 'legal', path.basename(relative))
     : path.join(__dirname, '..', relative);
 }
 
+// 「在文件夹中显示」只认单份文档：licenses 落到 LICENSE 所在的 legal 目录
+function legalDocPath(key) {
+  const entry = LEGAL_DOCS[key];
+  if (!entry) return null;
+  return legalFile(legalEntryFiles(entry)[0]);
+}
+
 function readLegalDoc(key) {
-  const file = legalDocPath(key);
-  if (!file) return null;
-  const text = fs.readFileSync(file, 'utf8');
-  return { key, title: t('legal.' + key), file: path.basename(file), text };
+  const entry = LEGAL_DOCS[key];
+  if (!entry) return null;
+  const title = t('legal.' + key);
+  const files = legalEntryFiles(entry);
+  const read = (relative) => fs.readFileSync(legalFile(relative), 'utf8').trim();
+  if (files.length === 1) {
+    return { key, title, file: path.basename(files[0]), text: read(files[0]) };
+  }
+  const parts = ['> ' + t('legal.licensesIntro'), ''];
+  files.forEach((relative, index) => {
+    parts.push('## ' + t(entry.sections[index]), '', read(relative), '', '---', '');
+  });
+  parts.pop();
+  return {
+    key,
+    title,
+    file: files.map((relative) => path.basename(relative)).join(' · '),
+    text: parts.join('\n')
+  };
 }
 
 // 法律窗口里的链接只允许打开官网与官方仓库（渲染层传来的 URL 一律当作不可信输入）
@@ -799,8 +829,8 @@ function createWindow() {
 
 // 应用内的法律层：独立窗口（面板只有 348px 宽，读不了长文），文档离线读取，
 // 单例复用；再点别的文档时直接把窗口切过去，不叠一堆窗口。
-function openLegalWindow(key = 'eula') {
-  const docKey = LEGAL_DOCS[key] ? key : 'eula';
+function openLegalWindow(key = 'privacy') {
+  const docKey = LEGAL_DOCS[key] ? key : 'privacy';
   if (legalWin && !legalWin.isDestroyed()) {
     if (legalWin.isMinimized()) legalWin.restore();
     legalWin.show();
@@ -1334,7 +1364,7 @@ function refreshTray() {
       },
       { type: 'separator' },
       { label: t('tray.openData'), click: openDataFolder },
-      { label: t('tray.legal'), click: () => openLegalWindow('eula') },
+      { label: t('tray.legal'), click: () => openLegalWindow('privacy') },
       {
         label: t('tray.quit'),
         click: () => {
@@ -1632,7 +1662,10 @@ async function runEnglishSmokeTests() {
         titles,
         version: (document.querySelector('.version-line') || {}).textContent || '',
         legal: Array.from(document.querySelectorAll('#settingsOverlay [data-legal]')).map((el) => el.textContent.trim()),
-        aboutTitle: ((document.querySelector('#legalTitle') || {}).textContent || '').trim(),
+        aboutLink: ((document.querySelector('#aboutOpen') || {}).textContent || '').trim(),
+        aboutLinkHint: ((document.querySelector('#aboutOpen') || {}).getAttribute('title') || '').trim(),
+        chips: document.querySelectorAll('#settingsOverlay .legal-links').length,
+        aboutHint: ((document.querySelector('#aboutHint') || {}).textContent || '').trim(),
         aboutSite: ((document.querySelector('#aboutSite') || {}).textContent || '').trim().replace(/\\s+/g, ' ')
       };
     })()`);
@@ -1640,25 +1673,34 @@ async function runEnglishSmokeTests() {
     if (settings.titles.join('|').indexOf('Launch at login') === -1) {
       errors.push('settings labels are not English: ' + settings.titles.join(' | '));
     }
-    if (settings.legal.length !== 5) errors.push('settings should expose 5 legal links, got ' + settings.legal.length);
-    if (settings.legal.join('|').indexOf('Privacy policy') === -1) {
-      errors.push('legal links are not English: ' + settings.legal.join(' | '));
+    if (settings.legal.length !== 1) errors.push('settings should expose one About link, got ' + settings.legal.length);
+    if (settings.legal.join('|') !== 'About') {
+      errors.push('the About link is not English: ' + settings.legal.join(' | '));
     }
-    // 「关于」分区：标题是 About，右上角一行只有官网 + 版权，不再有说明文字
-    if (settings.aboutTitle !== 'About') errors.push('about section title is not English: ' + settings.aboutTitle);
+    if (settings.chips !== 0) errors.push('settings still lists individual legal chips: ' + settings.chips);
+    // 「关于」分区：左边只有一个 About 超链接（带英文悬停说明），右上角一行只有官网 + 版权
+    if (settings.aboutLink !== 'About') errors.push('about link text is not English: ' + settings.aboutLink);
+    if (settings.aboutLinkHint.indexOf('privacy policy') === -1) {
+      errors.push('about link tooltip is not English: ' + settings.aboutLinkHint);
+    }
+    if (settings.aboutHint.indexOf('Fully offline') === -1) {
+      errors.push('about section hint is not English: ' + settings.aboutHint);
+    }
     if (settings.aboutSite.indexOf('bluepod.com.cn') === -1) {
       errors.push('about section does not show the site / copyright: ' + settings.aboutSite);
     }
 
     // 法律信息阅读窗口：英文构建必须选英文文档（docs/EULA.md），不能混进中文版
     await win.webContents.executeJavaScript(
-      `(() => { document.querySelector('#settingsOverlay [data-legal="eula"]').click(); return true; })()`
+      `(() => { document.querySelector('#aboutOpen').click(); return true; })()`
     );
     await wait(900);
     if (!legalWin || legalWin.isDestroyed()) {
       errors.push('legal window did not open');
     } else {
-      const legalDoc = await legalWin.webContents.executeJavaScript(`(() => {
+      const legalDoc = await legalWin.webContents.executeJavaScript(`(async () => {
+        document.querySelector('#legalTabs [data-doc="eula"]').click();
+        await new Promise((resolve) => setTimeout(resolve, 500));
         const text = String((document.querySelector('#legalBody') || {}).textContent || '');
         return {
           meta: ((document.querySelector('#legalDocMeta') || {}).textContent || '').trim(),
@@ -3036,27 +3078,38 @@ async function runSmokeTests() {
     if (settingsState.hasUninstallEntry) errors.push('设置里仍有「卸载本程序」入口，应已删除');
     if (settingsState.hasUninstallBlock) errors.push('设置里仍有「卸载」分区，应已删除');
 
-    // 应用内法律层：设置里的 5 个入口必须齐全，点一下能打开离线阅读窗口（读 resources\legal\）
+    // 应用内法律层：设置里只剩一个「关于」超链接（网址样式，不再单列文档），点开就是离线阅读窗口（读 resources\legal\）
     const legalLinks = await win.webContents.executeJavaScript(`(async () => {
       document.querySelector('.titlebar-actions [data-action="settings"]').click();
       await new Promise((resolve) => setTimeout(resolve, 140));
       const links = Array.from(document.querySelectorAll('#settingsOverlay [data-legal]')).map((el) => ({
         key: el.dataset.legal,
-        text: el.textContent.trim()
+        text: el.textContent.trim(),
+        tag: el.tagName,
+        title: el.getAttribute('title') || ''
       }));
-      const title = ((document.querySelector('#legalTitle') || {}).textContent || '').trim();
+      const chips = document.querySelectorAll('#settingsOverlay .legal-links, #settingsOverlay .legal-links a').length;
+      const hint = ((document.querySelector('#aboutHint') || {}).textContent || '').trim();
       const site = ((document.querySelector('#aboutSite') || {}).textContent || '').trim().replace(/\\s+/g, ' ');
       const siteHref = ((document.querySelector('#aboutSite') || {}).href || '');
-      document.querySelector('#settingsOverlay [data-legal="eula"]').click();
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      document.querySelector('#aboutOpen').click();
+      await new Promise((resolve) => setTimeout(resolve, 700));
       document.querySelector('#settingsOverlay [data-close="settingsOverlay"]').click();
-      return { links, title, site, siteHref };
+      return { links, chips, hint, site, siteHref };
     })()`);
-    if (legalLinks.links.length !== 5) {
-      errors.push('设置里的关于入口应为 5 个，实际 ' + legalLinks.links.length + ' 个');
+    if (legalLinks.links.length !== 1) {
+      errors.push('设置里的关于入口应只剩 1 个「关于」超链接，实际 ' + legalLinks.links.length + ' 个');
     }
-    if (legalLinks.links.some((item) => !item.text)) errors.push('关于入口存在空文案');
-    if (legalLinks.title !== '关于') errors.push('关于分区标题不正确：' + legalLinks.title);
+    const aboutEntry = legalLinks.links[0] || {};
+    if (aboutEntry.key !== 'privacy') errors.push('「关于」应打开默认文档（privacy），实际标识：' + aboutEntry.key);
+    if (aboutEntry.text !== '关于') errors.push('「关于」入口的文案不对：' + aboutEntry.text);
+    if (aboutEntry.tag !== 'A') errors.push('「关于」应是网址样式的 <a> 超链接，实际是 ' + aboutEntry.tag);
+    if (!aboutEntry.title) errors.push('「关于」超链接缺少悬停说明');
+    if (legalLinks.chips !== 0) errors.push('设置里又出现了单独的文档胶囊入口：' + legalLinks.chips + ' 个');
+    // 链接下面那行状态说明：只给非技术用户留一句「完全离线」，不再堆说明段落
+    if (legalLinks.hint.indexOf('完全离线') === -1 || legalLinks.hint.indexOf('不联网') === -1) {
+      errors.push('关于分区缺少「完全离线 / 不联网」说明：' + legalLinks.hint);
+    }
     // 右上角只允许「版权 + 官网」这一行，域名必须是真的链接、不能再有说明文字
     if (legalLinks.site.indexOf('bluepod.com.cn') === -1) {
       errors.push('关于分区没有显示官网 / 版权：' + legalLinks.site);
@@ -3065,21 +3118,32 @@ async function runSmokeTests() {
       errors.push('官网链接地址不正确：' + legalLinks.siteHref);
     }
     if (!legalWin || legalWin.isDestroyed()) {
-      errors.push('点「最终用户许可协议」没有打开阅读窗口');
+      errors.push('点「关于」没有打开阅读窗口');
     } else {
       await wait(400);
-      const legalState = await legalWin.webContents.executeJavaScript(`(() => ({
-        title: ((document.querySelector('#legalDocTitle') || {}).textContent || '').trim(),
-        meta: ((document.querySelector('#legalDocMeta') || {}).textContent || '').trim(),
-        tabs: Array.from(document.querySelectorAll('#legalTabs button')).map((el) => el.textContent.trim()),
-        bodyLength: ((document.querySelector('#legalBody') || {}).textContent || '').length,
-        bodyText: ((document.querySelector('#legalBody') || {}).textContent || '').slice(0, 4000),
-        headings: document.querySelectorAll('#legalBody h2, #legalBody h3').length,
-        tables: document.querySelectorAll('#legalBody table').length,
-        hasError: Boolean(document.querySelector('#legalBody .is-error'))
-      }))()`);
-      if (legalState.tabs.length !== 5) errors.push('阅读窗口应有 5 个文档切换标签，实际 ' + legalState.tabs.length);
-      if (legalState.title.indexOf('最终用户许可协议') === -1) errors.push('阅读窗口标题不正确：' + legalState.title);
+      // 「关于」默认打开隐私政策：先记下默认标题，再切到「用户协议」核对渲染
+      const legalState = await legalWin.webContents.executeJavaScript(`(async () => {
+        const initialTitle = ((document.querySelector('#legalDocTitle') || {}).textContent || '').trim();
+        const tabs = Array.from(document.querySelectorAll('#legalTabs button')).map((el) => el.textContent.trim());
+        document.querySelector('#legalTabs [data-doc="eula"]').click();
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return {
+          initialTitle,
+          tabs,
+          title: ((document.querySelector('#legalDocTitle') || {}).textContent || '').trim(),
+          meta: ((document.querySelector('#legalDocMeta') || {}).textContent || '').trim(),
+          bodyLength: ((document.querySelector('#legalBody') || {}).textContent || '').length,
+          bodyText: ((document.querySelector('#legalBody') || {}).textContent || '').slice(0, 4000),
+          headings: document.querySelectorAll('#legalBody h2, #legalBody h3').length,
+          tables: document.querySelectorAll('#legalBody table').length,
+          hasError: Boolean(document.querySelector('#legalBody .is-error'))
+        };
+      })()`);
+      if (legalState.initialTitle !== '隐私政策') {
+        errors.push('阅读窗口应默认打开隐私政策，实际：' + legalState.initialTitle);
+      }
+      if (legalState.tabs.length !== 3) errors.push('阅读窗口应有 3 个文档切换标签，实际 ' + legalState.tabs.length);
+      if (legalState.title !== '用户协议') errors.push('阅读窗口标题不正确：' + legalState.title);
       if (!legalState.meta) errors.push('阅读窗口没有显示文档来源');
       if (legalState.hasError) errors.push('阅读窗口读取许可协议失败');
       if (legalState.bodyLength < 1500) errors.push('许可协议正文过短，可能没读到文件：' + legalState.bodyLength);
@@ -3088,6 +3152,37 @@ async function runSmokeTests() {
       if (legalState.bodyText.indexOf('## ') !== -1) errors.push('许可协议正文里残留未解析的标题标记');
       if (legalState.headings < 8) errors.push('许可协议没有被渲染成标题结构，标题只有 ' + legalState.headings + ' 个');
       await shootLegal('legal-eula');
+
+      // 切到「开源许可与第三方组件」：MIT / 第三方 / 商标三份原文拼成一页，标题来自 i18n
+      const licenses = await legalWin.webContents.executeJavaScript(`(async () => {
+        document.querySelector('#legalTabs [data-doc="licenses"]').click();
+        await new Promise((resolve) => setTimeout(resolve, 450));
+        const text = String((document.querySelector('#legalBody') || {}).textContent || '');
+        return {
+          title: ((document.querySelector('#legalDocTitle') || {}).textContent || '').trim(),
+          meta: ((document.querySelector('#legalDocMeta') || {}).textContent || '').trim(),
+          length: text.length,
+          headings: document.querySelectorAll('#legalBody h2, #legalBody h3').length,
+          hasMit: text.indexOf('MIT License') !== -1,
+          hasElectron: text.indexOf('Electron') !== -1,
+          hasTrademark: text.indexOf('bluepod.com.cn') !== -1,
+          rawMarks: text.indexOf('## ') !== -1,
+          hasError: Boolean(document.querySelector('#legalBody .is-error'))
+        };
+      })()`);
+      if (licenses.title !== '开源许可与第三方组件') errors.push('开源许可页标题不对：' + licenses.title);
+      if (licenses.hasError) errors.push('开源许可页读取失败');
+      if (licenses.meta.indexOf('LICENSE') === -1) errors.push('开源许可页没有显示文档来源：' + licenses.meta);
+      if (licenses.length < 4000) errors.push('开源许可页正文过短，三份文件可能没拼全：' + licenses.length);
+      if (!licenses.hasMit || !licenses.hasElectron || !licenses.hasTrademark) {
+        errors.push(
+          '开源许可页缺少某份原文：MIT=' + licenses.hasMit + ' / Electron=' + licenses.hasElectron +
+            ' / 商标=' + licenses.hasTrademark
+        );
+      }
+      if (licenses.headings < 3) errors.push('开源许可页没有渲染出三节标题：' + licenses.headings);
+      if (licenses.rawMarks) errors.push('开源许可页残留未解析的标题标记');
+      await shootLegal('legal-licenses');
 
       // 切到隐私政策：那份文档里有表格，用来验证表格与标题切换都没坏
       const privacy = await legalWin.webContents.executeJavaScript(`(async () => {

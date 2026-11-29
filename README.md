@@ -55,11 +55,14 @@ few minutes before it — the panel nudges you, then goes back to being quiet.
 - **Two-step destructive actions.** Deleting a plan and clearing the Done list both require a
   second click within a few seconds; nothing is wiped by a stray click.
 - **A settings dialog with three switches.** Edge auto-hide, chime, launch at login. Under them
-  sit the version number and an **About** row: on the right, `bluepod.com.cn` — a real link that
-  also serves as the copyright line — and below it five chips (end-user licence agreement,
-  privacy policy, third-party notices, trademark notice, MIT licence) that open a separate,
-  resizable reader rendering the files bundled in `resources\legal\` — offline, with
-  "show in folder" and a link to the same text on GitHub. The same entry is in the tray menu.
+  sit the version number and a single muted, URL-style **About** link (10 px, dotted underline,
+  72 % opacity) — the only entry in the footer, next to `bluepod.com.cn` (a real link that also
+  serves as the copyright line) and one 10 px status line (*fully offline · no network calls · no
+  ads · free forever*). Clicking **About** opens a separate, resizable reader on the privacy
+  policy; three tabs there switch to the end-user licence agreement and to a page that stacks the
+  MIT licence, the third-party notices and the trademark notice. Everything renders from the files
+  bundled in `resources\legal\` — offline, with "show in folder" and a link to the same text on
+  GitHub. The same entry is in the tray menu.
   Uninstalling deliberately lives outside the app (Start menu or Windows *Settings → Apps*), so
   the dialog only holds preferences.
 - **Everything on your machine.** Plans live in `%APPDATA%\PlanNudge\data\store.json`, written
