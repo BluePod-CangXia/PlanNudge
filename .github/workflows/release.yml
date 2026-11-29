@@ -103,6 +103,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          # 标题与旧版本保持同一种写法（PlanNudge 1.1.1），否则默认会只显示 tag 本身
+          name: PlanNudge ${{ github.ref_name }}
           files: |
             dist/*.exe
             dist/*.sha256
