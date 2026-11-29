@@ -27,9 +27,14 @@ download it again from <https://github.com/BluePod-CangXia/PlanNudge/releases/la
 - Per-user install into `%LOCALAPPDATA%\Programs\plannudge` (the folder name comes from the
   package name; the installer lets you pick another folder); **no administrator rights**, no
   service, no driver.
-- Adds the standard Windows uninstall entry, a **Start menu folder** (`PlanNudge`) containing
-  the app and an **Uninstall PlanNudge** shortcut, and the desktop shortcut if you tick it.
+- Adds the standard Windows uninstall entry, a **Start menu folder** (`PlanNudge`, or
+  `PlanNudge 计划提醒` in the Chinese build) containing the app shortcut and an
+  **Uninstall PlanNudge** / **卸载 计划提醒** shortcut, and the desktop shortcut if you tick it.
 - Does **not** touch your browser, your other apps, or your personal files.
+- Copies the full texts of the MIT licence, the third-party notices, the privacy policy and the
+  end user licence agreement to `resources\legal\` inside the install folder, so you can read
+  them offline without visiting any website. Inside the app, **Settings → Legal** (also
+  **tray → Legal information**) opens the same files in a read-only reader.
 
 ### Uninstalling
 
@@ -38,16 +43,14 @@ registry entries:
 
 1. **Settings → Apps → Installed apps** → *PlanNudge* → *Uninstall*.
 2. **Start menu → PlanNudge → Uninstall PlanNudge**.
-3. Inside the app: **Settings → Uninstall** (or **tray → Uninstall PlanNudge…**). It first asks
-   whether your plans should be kept, then hands over to the same NSIS uninstaller.
+3. Inside the app: **Settings → Uninstall PlanNudge…** (or **tray → Uninstall PlanNudge…**).
+   It shows three buttons — *Cancel*, *Uninstall and keep my plans*, *Uninstall and delete all
+   data* — then quits the app and hands over to the same NSIS uninstaller a few seconds later,
+   so the running `.exe` is not locked while the uninstaller deletes it.
 
 The uninstaller **keeps** `%APPDATA%\PlanNudge\data\` on purpose (so a mistake does not delete
-your plans); the in-app entry lets you delete it at the same time. For a full manual reset,
+your plans); only the in-app entry lets you delete it at the same time. For a full manual reset,
 remove that folder after uninstalling.
-- The full texts of the MIT licence, the third-party notices, the privacy policy and the end
-  user licence agreement are copied to `resources\legal\` inside the install folder, so you can
-  read them offline without visiting any website. Inside the app, **Settings → Legal** (also
-  **tray → Legal information**) opens the same files in a read-only reader.
 
 ### If your antivirus flags it
 
@@ -107,6 +110,9 @@ Get-FileHash .\PlanNudge-1.1.0-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
 - 写入 Windows 常规卸载项；开始菜单里建一个 `PlanNudge 计划提醒` 文件夹，里面放程序本体和
   「卸载 计划提醒」快捷方式；桌面快捷方式按你的勾选创建。
 - **不碰**浏览器、其他软件和个人文件。
+- 安装目录下的 `resources\legal\` 里有 MIT 许可证、第三方声明、隐私政策、用户协议的完整文本，
+  离线可查，不需要访问任何网站。在应用里也可以点「设置 → 法律信息」（或托盘菜单「法律信息」）
+  直接读同一批文件。
 
 ### 卸载
 
@@ -114,14 +120,12 @@ Get-FileHash .\PlanNudge-1.1.0-zh-CN-Setup.exe -Algorithm SHA256 | Format-List
 
 1. **设置 → 应用 → 已安装的应用** 里找到 *计划提醒*（PlanNudge）→ *卸载*；
 2. **开始菜单 → PlanNudge 计划提醒 → 卸载 计划提醒**；
-3. 应用内 **设置 → 卸载**（或托盘菜单「卸载计划提醒…」）——先问你计划数据要不要一起删，
-   再交给同一个卸载程序。
+3. 应用内 **设置 → 卸载本程序…**（或托盘菜单「卸载计划提醒…」）——弹窗有三项：「取消」「卸载并
+   保留计划数据」「卸载并删除全部数据」；选好后程序先自己退出，几秒后再启动卸载程序，否则
+   exe 被占用删不掉。
 
-卸载程序**默认保留** `%APPDATA%\PlanNudge\data\`（避免误卸载丢计划）；从应用内卸载可以直接
-勾选删除。想彻底手动清理，卸载完再把该文件夹删掉即可。
-- 安装目录下的 `resources\legal\` 里有 MIT 许可证、第三方声明、隐私政策、用户协议的完整文本，
-  离线可查，不需要访问任何网站。在应用里也可以点「设置 → 法律信息」（或托盘菜单「法律信息」）
-  直接读同一批文件。
+卸载程序**默认保留** `%APPDATA%\PlanNudge\data\`（避免误卸载丢计划）；只有从应用内卸载才能
+勾选一起删除。想彻底手动清理，卸载完再把该文件夹删掉即可。
 
 ### 杀毒软件报毒怎么办
 

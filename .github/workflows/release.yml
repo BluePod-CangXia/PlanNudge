@@ -46,14 +46,50 @@ jobs:
       - name: Build installer (English build)
         shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
-          npm run dist:en
-          Get-ChildItem dist -Filter *.exe | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)" | Out-File -FilePath "dist/$($_.Name).sha256" -Encoding ascii
-            Write-Host "$($_.Name)  sha256=$hash"
-          }
+          # `--publish never` matters: without it electron-builder sees the tag and publishes the
+          # Release itself, with an empty body, and softprops below only gets to add the file.
+          # The release is created once, by the "Attach to GitHub Release" step.
+          npm run dist:en -- --publish never
+
+          $exe = Get-ChildItem dist -Filter *.exe | Select-Object -First 1
+          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($exe.Name)" | Out-File -FilePath ("dist/" + $exe.Name + ".sha256") -Encoding ascii
+          Write-Host "$($exe.Name)  sha256=$hash"
+
+          $sizeMb = [math]::Round($exe.Length / 1MB, 1)
+          $template = @'
+          ## PlanNudge __VERSION__
+
+          English build: `__NAME__` — __SIZE__ MB, Windows 10 64-bit 1809+ / Windows 11, per-user
+          install, no administrator rights, no runtime to install. 中文版安装包请在官网软件栏下载：
+          <https://bluepod.com.cn/plannudge.html>
+
+          The build is not signed with a commercial code-signing certificate, so SmartScreen will
+          warn — verify the hash before running it (see `docs/INSTALL-AND-SAFETY.md`):
+
+          ```powershell
+          Get-FileHash .\__NAME__ -Algorithm SHA256
+          ```
+
+          Expected SHA-256 (also in the attached `.sha256` file):
+
+          ```
+          __HASH__
+          ```
+
+          **Docs** — [README](https://github.com/BluePod-CangXia/PlanNudge#readme) ·
+          [Privacy](https://github.com/BluePod-CangXia/PlanNudge/blob/main/docs/PRIVACY.md) ·
+          [EULA](https://github.com/BluePod-CangXia/PlanNudge/blob/main/docs/EULA.md) ·
+          [Third-party notices](https://github.com/BluePod-CangXia/PlanNudge/blob/main/THIRD-PARTY-NOTICES.md) ·
+          MIT licensed
+          '@
+          $notes = $template.Replace('__VERSION__', $env:GITHUB_REF_NAME)
+          $notes = $notes.Replace('__NAME__', $exe.Name)
+          $notes = $notes.Replace('__SIZE__', [string]$sizeMb)
+          $notes = $notes.Replace('__HASH__', $hash)
+          [System.IO.File]::WriteAllText((Join-Path $PWD 'dist/RELEASE-NOTES.md'), $notes, (New-Object System.Text.UTF8Encoding($false)))
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -70,19 +106,7 @@ jobs:
           files: |
             dist/*.exe
             dist/*.sha256
-          # An explicit body is used below. Do not also set `generate_release_notes: true`:
-          # it hands the body to GitHub's generator and can leave the release text empty.
-          body: |
-            ## PlanNudge ${{ github.ref_name }}
-
-            Download `PlanNudge-*-Setup.exe` below.
-
-            **Verify your download** before running it (the build is unsigned, so SmartScreen
-            will warn — see `docs/INSTALL-AND-SAFETY.md`):
-
-            ```powershell
-            Get-FileHash .\PlanNudge-*-Setup.exe -Algorithm SHA256 | Format-List
-            ```
-
-            Compare the output with the matching `.sha256` file attached to this release.
-            ｜ 中文版安装包请在官网软件栏下载：https://bluepod.com.cn/plannudge.html
+          # The notes are generated in the build step above, so the hash in the text always
+          # matches the uploaded file. Do not also set `generate_release_notes: true`: it hands
+          # the body to GitHub's generator and can leave the release text empty.
+          body_path: dist/RELEASE-NOTES.md

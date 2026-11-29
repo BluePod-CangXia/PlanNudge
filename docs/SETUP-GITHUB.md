@@ -100,9 +100,14 @@ git tag -a v1.1.0 -m "PlanNudge 1.1.0"
 git push origin v1.1.0
 ```
 
-`.github/workflows/release.yml` 会在 windows-latest 上 `npm ci` → `npm run dist`，产物是
-`dist/PlanNudge-1.1.0-Setup.exe` 和同名 `.sha256`，然后自动创建 Release 并附上这两个文件 +
-显式写好的 release 正文（见 `.github/workflows/release.yml` 里的 `body`）。
+`.github/workflows/release.yml` 会在 windows-latest 上 `npm ci` → `npm run dist:en -- --publish never`，
+产物是 `dist/PlanNudge-1.1.0-Setup.exe` 和同名 `.sha256`；同一个 step 里还会生成
+`dist/RELEASE-NOTES.md`（正文里的 SHA-256 是从刚打好的 exe 现算的，不会和附件对不上），随后
+`softprops/action-gh-release` 创建 Release 并附上 exe + `.sha256`，正文取自那个文件。
+
+`--publish never` 不能省：不带它时 electron-builder 一看到 tag 就会自己先建 Release（正文为空），
+后面的 step 只能补文件、补不回正文。正文模板在 workflow 的 build step 里，发版前按 CHANGELOG
+把「新增 / 修复」几段手动补到 Release 描述里即可（模板本身只保证下载、校验和文档链接部分正确）。
 
 前置条件：Settings → **Actions → General → Workflow permissions** 选
 **Read and write permissions**（否则创建 Release 会 403）。
